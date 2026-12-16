@@ -65,7 +65,7 @@ tools/
 4. Register the species key in:
    - `Catalog.SPECIES_ORDER` and `Catalog.VALID_SPECIES` in `kindlepet/catalog.lua`
    - `species_<key>` in every file under `kindlepet/locales/`
-   - `SPECIES_ORDER` and `SPECIES_LABELS` in `tools/simulator.py`
+   - `SPECIES_ORDER` in `tools/simulator.py`. The simulator reads species names from the plugin's locale files.
 
 ### 3. Adding a Food Item
 1. Add pixel-art icon rendering in `tools/generate_sprites.py` under `FOOD_IDS` and `render_food_png()` (note: also update `feed_dialog.lua` grid sizing if the food count exceeds 2×4 cards).
@@ -87,7 +87,7 @@ for f in $(find kindlepet.koplugin -name '*.lua'); do
     luajit -e "assert(loadfile('$f'))" || exit 1
 done
 
-# 3. Run the Python simulator self-test
+# 3. Check translations and run the Python simulator self-test
 luajit tools/test_i18n.lua
 python3 tools/simulator.py --self-test
 
@@ -97,3 +97,5 @@ bash tools/install_koreader_linux.sh
 # 5. Build and verify the release archive
 bash tools/package_release.sh
 ```
+
+To preview Brazilian Portuguese on a desktop with Python, Tkinter and Pillow, run `python3 tools/simulator.py --language pt_br`. The simulator shares the plugin's single-line, double-quoted strings. Its separate test controls and direction game use `SIM_TEXT` in `tools/simulator.py`.

@@ -6,6 +6,8 @@ import datetime as dt
 import json
 import math
 import random
+import re
+import tempfile
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -14,42 +16,61 @@ from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SPRITES_DIR = REPO_ROOT / "kindlepet.koplugin" / "assets" / "sprites"
-SIM_SAVE_PATH = Path("/tmp/kindlepet_sim_state.json")
+SIM_SAVE_PATH = Path(tempfile.gettempdir()) / "kindlepet_sim_state.json"
 
 SPECIES_ORDER = ["dog", "cat", "chicken", "frog", "axolotl", "squirrel", "dragon", "owl", "snake", "hamster"]
 STAGE_ORDER = ["egg", "baby", "young", "adult"]
 FOOD_ORDER = ["apple", "onigiri", "burger", "ramen", "icecream", "cake", "tea"]
 
 FOODS: Dict[str, Dict[str, Any]] = {
-    "apple": {"id": "apple", "es": "Manzana", "en": "Apple", "hunger": 22, "happiness": 5, "hygiene": 0, "weight": 35},
-    "onigiri": {"id": "onigiri", "es": "Onigiri", "en": "Onigiri", "hunger": 30, "happiness": 5, "hygiene": 0, "weight": 30},
-    "burger": {"id": "burger", "es": "Hamburguesa", "en": "Burger", "hunger": 40, "happiness": 15, "hygiene": 0, "weight": 18},
-    "ramen": {"id": "ramen", "es": "Ramen", "en": "Ramen", "hunger": 45, "happiness": 12, "hygiene": 0, "weight": 20},
-    "icecream": {"id": "icecream", "es": "Helado", "en": "Ice Cream", "hunger": 18, "happiness": 32, "hygiene": 0, "weight": 12},
-    "cake": {"id": "cake", "es": "Pastel", "en": "Cake", "hunger": 25, "happiness": 30, "hygiene": 0, "weight": 10},
-    "tea": {"id": "tea", "es": "Té verde", "en": "Green Tea", "hunger": 35, "happiness": 25, "hygiene": 10, "weight": 5},
+    "apple": {"id": "apple", "hunger": 22, "happiness": 5, "hygiene": 0, "weight": 35},
+    "onigiri": {"id": "onigiri", "hunger": 30, "happiness": 5, "hygiene": 0, "weight": 30},
+    "burger": {"id": "burger", "hunger": 40, "happiness": 15, "hygiene": 0, "weight": 18},
+    "ramen": {"id": "ramen", "hunger": 45, "happiness": 12, "hygiene": 0, "weight": 20},
+    "icecream": {"id": "icecream", "hunger": 18, "happiness": 32, "hygiene": 0, "weight": 12},
+    "cake": {"id": "cake", "hunger": 25, "happiness": 30, "hygiene": 0, "weight": 10},
+    "tea": {"id": "tea", "hunger": 35, "happiness": 25, "hygiene": 10, "weight": 5},
 }
 
-SPECIES_LABELS = {
-    "dog": {"es": "Perro", "en": "Dog"},
-    "cat": {"es": "Gato", "en": "Cat"},
-    "chicken": {"es": "Gallina", "en": "Chicken"},
-    "frog": {"es": "Rana", "en": "Frog"},
-    "axolotl": {"es": "Ajolote", "en": "Axolotl"},
-    "squirrel": {"es": "Ardilla", "en": "Squirrel"},
-    "dragon": {"es": "Dragón", "en": "Dragon"},
-    "owl": {"es": "Búho", "en": "Owl"},
-    "snake": {"es": "Serpiente", "en": "Snake"},
-    "hamster": {"es": "Hámster", "en": "Hamster"},
+# Reuse the plugin's short labels without requiring a Lua runtime in the simulator.
+SIM_LANGUAGES = ("es", "en", "pt_br")
+SIM_TEXT = {
+    # Controls and events specific to the desktop simulator (es, en, pt_br).
+    "sim_title": ("Simulador de KindlePet", "KindlePet Simulator", "Simulador do KindlePet"),
+    "sim_tools": ("Pruebas rápidas", "Quick tests", "Testes rápidos"),
+    "sim_read": ("+15 min de lectura", "+15 min reading", "+15 min de leitura"),
+    "sim_days": ("+3 días", "+3 days", "+3 dias"),
+    "sim_reset": ("Reiniciar todo", "Reset all", "Reiniciar tudo"),
+    "sim_species": ("Animal", "Animal", "Animal"),
+    "sim_stage": ("Etapa", "Stage", "Fase"),
+    "sim_eat": ("Comer", "Eat", "Comer"),
+    "sim_joy": ("Alegría", "Joy", "Alegria"),
+    "sim_egg": ("¿Qué animal saldrá del huevo?", "Who will hatch?", "Quem vai sair do ovo?"),
+    "sim_dirty": ("Limpia el suelo de %s.", "Clean up after %s.", "Limpe o cantinho de %s."),
+    "sim_empty": ("Usa «+15 min de lectura» para ganar comida.", "Use “+15 min reading” to earn food.", "Use “+15 min de leitura” para ganhar comida."),
+    "sim_game": ("¿Adónde mirará?", "Which way will your pet look?", "Para onde vai olhar?"),
+    "sim_round": ("Ronda %d/3 • Aciertos: %d", "Round %d/3 • Hits: %d", "Rodada %d/3 • Acertos: %d"),
+    "sim_pick": ("Elige un lado antes de que %s mire.", "Pick a side before %s looks.", "Escolha um lado antes que %s olhe."),
+    "sim_left": ("Izquierda", "Left", "Esquerda"),
+    "sim_right": ("Derecha", "Right", "Direita"),
+    "sim_hit": ("¡Acertaste!", "Correct!", "Acertou!"),
+    "sim_miss": ("¡Ups!", "Oops!", "Ops!"),
+    "sim_minutes": ("Minutos al día (5–240)", "Minutes per day (5–240)", "Minutos por dia (5–240)"),
+    "sim_added": ("+%d min leídos hoy.", "+%d min read today.", "+%d min de leitura hoje."),
+    "sim_skip": ("Avance de %d h.", "Skipped %d h.", "O tempo avançou %d h."),
+    "sim_preview": ("Vista previa", "Preview", "Prévia"),
 }
 
-STAGE_LABELS = {
-    "egg": {"es": "Huevo", "en": "Egg"},
-    "baby": {"es": "Bebé", "en": "Baby"},
-    "young": {"es": "Joven", "en": "Young"},
-    "adult": {"es": "Adulto", "en": "Adult"},
-    "dead": {"es": "Fallecido", "en": "Departed"},
-}
+
+def load_strings(lang: str) -> Dict[str, str]:
+    index = SIM_LANGUAGES.index(lang)
+    path = REPO_ROOT / "kindlepet.koplugin" / "kindlepet" / "locales" / (lang + ".lua")
+    # Read only the single-line, double-quoted entries. Never execute the file.
+    entries = re.findall(r'^\s*(\w+)\s*=\s*(".*"),\s*$', path.read_text(encoding="utf-8"), re.MULTILINE)
+    strings = {key: json.loads(value) for key, value in entries}
+    strings.update({key: values[index] for key, values in SIM_TEXT.items()})
+    return strings
+
 
 IDLE_SEQUENCES = {
     "egg": [("egg", 2000), ("egg_wiggle", 450)],
@@ -307,7 +328,13 @@ def hatch_egg(state: Dict[str, Any], name: str, now: float) -> str:
 
 def run_self_test() -> None:
     now = 1_700_000_000.0
-    # 1. Verify all 120 PNG sprites exist and open via PIL
+    for lang in SIM_LANGUAGES:
+        strings = load_strings(lang)
+        for prefix, ids in (("species_", SPECIES_ORDER), ("stage_", STAGE_ORDER), ("food_", FOOD_ORDER)):
+            for item in ids:
+                assert strings[prefix + item]
+        assert "Mochi" in strings["msg_hatched"] % ("Mochi", strings["species_cat"])
+    # 1. Verify PNG sprites exist and open via PIL
     expected = {
         "egg.png", "egg_wiggle.png", "dead.png", "poop.png",
         "badge_heart.png", "badge_sick.png", "badge_hungry.png", "badge_sparkle.png",
@@ -349,7 +376,7 @@ def run_self_test() -> None:
     print(f"SIMULATOR SELF-TEST PASSED: {len(expected)} sprites loaded, lifecycle verified.")
 
 
-def launch_gui() -> None:
+def launch_gui(language: Optional[str] = None) -> None:
     import tkinter as tk
     from tkinter import messagebox, simpledialog
     from PIL import ImageTk
@@ -357,12 +384,14 @@ def launch_gui() -> None:
     class KindlePetSimulatorApp:
         def __init__(self, root: tk.Tk) -> None:
             self.root = root
-            self.root.title("KindlePet — Simulador E-Ink Local")
             self.root.configure(bg="#EAEAEA")
             self.root.resizable(False, False)
 
             self.sim_now = time.time()
             self.state = self.load_state()
+            if language is not None:
+                self.state["settings"]["language"] = language
+            self.strings = load_strings(self.lang())
             self.photo_cache: Dict[Tuple[str, int], Any] = {}
             self.anim_after_id: Optional[str] = None
             self.anim_paused = False
@@ -397,7 +426,12 @@ def launch_gui() -> None:
             return self.photo_cache[key]
 
         def lang(self) -> str:
-            return self.state["settings"].get("language", "es")
+            lang = self.state["settings"].get("language")
+            return lang if lang in SIM_LANGUAGES else "es"
+
+        def t(self, key: str, *args: Any) -> str:
+            text = self.strings[key]
+            return text % args if args else text
 
         def build_ui(self) -> None:
             # Kindle portrait frame
@@ -416,9 +450,9 @@ def launch_gui() -> None:
 
             hdr_btns = tk.Frame(hdr, bg="#FFFFFF")
             hdr_btns.pack(side="right", anchor="e")
-            self.btn_hist = tk.Button(hdr_btns, text="Historial", command=self.show_memorial, bg="#FFFFFF", fg="#000000", relief="solid", bd=1, padx=6)
+            self.btn_hist = tk.Button(hdr_btns, text=self.t("btn_memorial"), command=self.show_memorial, bg="#FFFFFF", fg="#000000", relief="solid", bd=1, padx=6)
             self.btn_hist.pack(side="left", padx=2)
-            self.btn_settings = tk.Button(hdr_btns, text="Ajustes", command=self.show_settings, bg="#FFFFFF", fg="#000000", relief="solid", bd=1, padx=6)
+            self.btn_settings = tk.Button(hdr_btns, text=self.t("btn_settings"), command=self.show_settings, bg="#FFFFFF", fg="#000000", relief="solid", bd=1, padx=6)
             self.btn_settings.pack(side="left", padx=2)
 
             tk.Frame(self.device_frame, bg="#000000", height=2).pack(fill="x", pady=8)
@@ -463,41 +497,43 @@ def launch_gui() -> None:
             self.actions_frame = tk.Frame(self.device_frame, bg="#FFFFFF")
             self.actions_frame.pack(fill="x", pady=(2, 4))
 
-            # Dev testing bar outside Kindle screen
-            dev_bar = tk.LabelFrame(self.root, text="Simulador / Pruebas rápidas (fuera del Kindle)", bg="#EAEAEA", fg="#222222", padx=8, pady=6)
-            dev_bar.pack(fill="x", padx=14, pady=(0, 12))
+            self.build_dev_bar()
 
-            r1 = tk.Frame(dev_bar, bg="#EAEAEA")
+        def build_dev_bar(self) -> None:
+            self.root.title(self.t("sim_title"))
+            self.dev_bar = tk.LabelFrame(self.root, text=self.t("sim_tools"), bg="#EAEAEA", fg="#222222", padx=8, pady=6)
+            self.dev_bar.pack(fill="x", padx=14, pady=(0, 12))
+
+            r1 = tk.Frame(self.dev_bar, bg="#EAEAEA")
             r1.pack(fill="x", pady=2)
-            tk.Button(r1, text="+15m lectura", command=lambda: self.dev_add_reading(15)).pack(side="left", padx=2)
+            tk.Button(r1, text=self.t("sim_read"), command=lambda: self.dev_add_reading(15)).pack(side="left", padx=2)
             tk.Button(r1, text="+6h", command=lambda: self.dev_advance_hours(6)).pack(side="left", padx=2)
             tk.Button(r1, text="+24h", command=lambda: self.dev_advance_hours(24)).pack(side="left", padx=2)
-            tk.Button(r1, text="+3 días", command=lambda: self.dev_advance_hours(72)).pack(side="left", padx=2)
-            tk.Button(r1, text="Reset total", command=self.dev_hard_reset).pack(side="right", padx=2)
+            tk.Button(r1, text=self.t("sim_days"), command=lambda: self.dev_advance_hours(72)).pack(side="left", padx=2)
+            tk.Button(r1, text=self.t("sim_reset"), command=self.dev_hard_reset).pack(side="right", padx=2)
 
-            r2 = tk.Frame(dev_bar, bg="#EAEAEA")
+            r2 = tk.Frame(self.dev_bar, bg="#EAEAEA")
             r2.pack(fill="x", pady=2)
-            tk.Button(r2, text="Animal ↻", command=self.dev_cycle_species).pack(side="left", padx=2)
-            tk.Button(r2, text="Etapa ↻", command=self.dev_cycle_stage).pack(side="left", padx=2)
-            tk.Button(r2, text="Anim: Comer", command=lambda: self.play_action_anim("eat")).pack(side="left", padx=2)
-            tk.Button(r2, text="Anim: Alegría", command=lambda: self.play_action_anim("joy")).pack(side="left", padx=2)
+            tk.Button(r2, text=self.t("sim_species") + " ↻", command=self.dev_cycle_species).pack(side="left", padx=2)
+            tk.Button(r2, text=self.t("sim_stage") + " ↻", command=self.dev_cycle_stage).pack(side="left", padx=2)
+            tk.Button(r2, text=self.t("sim_eat"), command=lambda: self.play_action_anim("eat")).pack(side="left", padx=2)
+            tk.Button(r2, text=self.t("sim_joy"), command=lambda: self.play_action_anim("joy")).pack(side="left", padx=2)
 
         def default_caption(self) -> str:
             pet = self.state["pet"]
-            lg = self.lang()
             if pet["stage"] == "egg":
-                return "Un huevo misterioso... Toca 'Incubar' para descubrir qué animal sale." if lg == "es" else "A mysterious egg... Tap 'Hatch' to discover your animal."
+                return self.t("sim_egg")
             if not pet["alive"]:
-                return f"{pet['name']} partió tras {get_pet_age_days(pet, self.sim_now)} días. Puedes incubar un huevo nuevo."
+                return self.t("status_dead", pet["name"], get_pet_age_days(pet, self.sim_now))
             if pet["is_sick"]:
-                return f"¡{pet['name']} está enfermo/triste! Cuídalo pronto."
+                return self.t("status_sick", pet["name"])
             if pet["hunger"] < 25:
-                return f"{pet['name']} tiene hambre."
+                return self.t("status_hungry", pet["name"])
             if pet["poops"] >= 2 or pet["hygiene"] < 30:
-                return f"¡Hay suciedad! Limpia a {pet['name']}."
+                return self.t("sim_dirty", pet["name"])
             if pet["happiness"] < 25:
-                return f"{pet['name']} está aburrido. Acarícialo o juega."
-            return f"{pet['name']} está feliz y sano." if lg == "es" else f"{pet['name']} is happy and healthy."
+                return self.t("status_sad", pet["name"])
+            return self.t("status_happy", pet["name"])
 
         def draw_bar(self, canvas: tk.Canvas, pct: float) -> None:
             canvas.delete("all")
@@ -514,28 +550,25 @@ def launch_gui() -> None:
 
         def refresh_ui(self) -> None:
             pet = self.state["pet"]
-            lg = self.lang()
             self.lbl_name.configure(text=pet["name"])
-            st_lbl = STAGE_LABELS["dead" if not pet["alive"] else pet["stage"]][lg]
+            st_lbl = self.t("stage_" + (pet["stage"] if pet["alive"] else "dead"))
             if pet["stage"] == "egg":
-                sub = f"{st_lbl} • " + ("Listo para nacer" if lg == "es" else "Ready to hatch")
+                sub = f"{st_lbl} • " + self.t("egg_ready")
             else:
-                sp_lbl = SPECIES_LABELS.get(pet["species"] or "cat", SPECIES_LABELS["cat"])[lg]
+                sp_lbl = self.t("species_" + (pet["species"] or "cat"))
                 days = get_pet_age_days(pet, self.sim_now)
-                age_txt = ("Recién nacido" if lg == "es" else "Just hatched") if days == 0 else f"{days} d"
-                sub = f"{sp_lbl} ({st_lbl}) • {age_txt}"
+                age_txt = self.t("age_new") if days == 0 else f"{days} d"
+                sub = self.t("header_species_stage", sp_lbl, st_lbl) + " • " + age_txt
             self.lbl_sub.configure(text=sub)
 
-            self.btn_hist.configure(text="Historial" if lg == "es" else "History")
-            self.btn_settings.configure(text="Ajustes" if lg == "es" else "Settings")
+            self.btn_hist.configure(text=self.t("btn_memorial"))
+            self.btn_settings.configure(text=self.t("btn_settings"))
 
             today_min = self.state["reading"]["today_seconds"] // 60
             goal = self.state["settings"]["daily_goal_minutes"]
             streak = self.state["reading"]["streak_days"]
-            if today_min >= goal:
-                r_txt = f"✓ Objetivo cumplido ({today_min}/{goal} min) • Racha: {streak} d" if lg == "es" else f"✓ Goal complete ({today_min}/{goal} min) • Streak: {streak} d"
-            else:
-                r_txt = f"Lectura hoy: {today_min} / {goal} min • Racha: {streak} d" if lg == "es" else f"Read today: {today_min} / {goal} min • Streak: {streak} d"
+            key = "reading_goal_done" if today_min >= goal else "reading_progress"
+            r_txt = self.t(key, today_min, goal, streak)
             self.lbl_reading.configure(text=r_txt)
             self.draw_bar(self.read_canvas, today_min / max(1, goal))
 
@@ -567,7 +600,7 @@ def launch_gui() -> None:
             if pet["stage"] == "egg":
                 tk.Button(
                     self.actions_frame,
-                    text="Incubar y nombrar" if lg == "es" else "Hatch & Name",
+                    text=self.t("btn_hatch"),
                     command=self.do_hatch,
                     font=("DejaVu Sans", 11, "bold"),
                     bg="#FFFFFF", fg="#000000", bd=1, relief="solid", pady=8,
@@ -575,19 +608,19 @@ def launch_gui() -> None:
             elif not pet["alive"]:
                 row = tk.Frame(self.actions_frame, bg="#FFFFFF")
                 row.pack(fill="x")
-                tk.Button(row, text="Nuevo huevo" if lg == "es" else "New Egg", command=self.do_new_egg, font=("DejaVu Sans", 11, "bold"), bg="#FFFFFF", fg="#000000", bd=1, relief="solid", pady=8).pack(side="left", expand=True, fill="x", padx=(0, 4))
-                tk.Button(row, text="Ver historial" if lg == "es" else "View History", command=self.show_memorial, font=("DejaVu Sans", 11, "bold"), bg="#FFFFFF", fg="#000000", bd=1, relief="solid", pady=8).pack(side="left", expand=True, fill="x", padx=(4, 0))
+                tk.Button(row, text=self.t("btn_new_egg"), command=self.do_new_egg, font=("DejaVu Sans", 11, "bold"), bg="#FFFFFF", fg="#000000", bd=1, relief="solid", pady=8).pack(side="left", expand=True, fill="x", padx=(0, 4))
+                tk.Button(row, text=self.t("btn_view_memorial"), command=self.show_memorial, font=("DejaVu Sans", 11, "bold"), bg="#FFFFFF", fg="#000000", bd=1, relief="solid", pady=8).pack(side="left", expand=True, fill="x", padx=(4, 0))
             else:
                 total_food = sum(self.state["inventory"].values())
                 r1 = tk.Frame(self.actions_frame, bg="#FFFFFF")
                 r1.pack(fill="x", pady=(0, 6))
-                tk.Button(r1, text=(f"Comer ({total_food})" if lg == "es" else f"Feed ({total_food})"), command=self.show_feed_dialog, font=("DejaVu Sans", 11, "bold"), bg="#FFFFFF", fg="#000000", bd=1, relief="solid", pady=8).pack(side="left", expand=True, fill="x", padx=(0, 4))
-                tk.Button(r1, text=("Limpiar" if lg == "es" else "Clean"), command=self.do_clean, font=("DejaVu Sans", 11, "bold"), bg="#FFFFFF", fg="#000000", bd=1, relief="solid", pady=8).pack(side="left", expand=True, fill="x", padx=(4, 0))
+                tk.Button(r1, text=self.t("btn_feed", total_food), command=self.show_feed_dialog, font=("DejaVu Sans", 11, "bold"), bg="#FFFFFF", fg="#000000", bd=1, relief="solid", pady=8).pack(side="left", expand=True, fill="x", padx=(0, 4))
+                tk.Button(r1, text=self.t("btn_clean"), command=self.do_clean, font=("DejaVu Sans", 11, "bold"), bg="#FFFFFF", fg="#000000", bd=1, relief="solid", pady=8).pack(side="left", expand=True, fill="x", padx=(4, 0))
 
                 r2 = tk.Frame(self.actions_frame, bg="#FFFFFF")
                 r2.pack(fill="x")
-                tk.Button(r2, text=("Acariciar" if lg == "es" else "Pet"), command=self.do_pet, font=("DejaVu Sans", 11, "bold"), bg="#FFFFFF", fg="#000000", bd=1, relief="solid", pady=8).pack(side="left", expand=True, fill="x", padx=(0, 4))
-                tk.Button(r2, text=("Jugar" if lg == "es" else "Play"), command=self.show_minigame, font=("DejaVu Sans", 11, "bold"), bg="#FFFFFF", fg="#000000", bd=1, relief="solid", pady=8).pack(side="left", expand=True, fill="x", padx=(4, 0))
+                tk.Button(r2, text=self.t("btn_pet"), command=self.do_pet, font=("DejaVu Sans", 11, "bold"), bg="#FFFFFF", fg="#000000", bd=1, relief="solid", pady=8).pack(side="left", expand=True, fill="x", padx=(0, 4))
+                tk.Button(r2, text=self.t("btn_play"), command=self.show_minigame, font=("DejaVu Sans", 11, "bold"), bg="#FFFFFF", fg="#000000", bd=1, relief="solid", pady=8).pack(side="left", expand=True, fill="x", padx=(4, 0))
 
         def stop_animation(self) -> None:
             if self.anim_after_id is not None:
@@ -634,11 +667,11 @@ def launch_gui() -> None:
 
         def do_hatch(self) -> None:
             self.pause_animation()
-            name = simpledialog.askstring("Nombre", "Nombre de tu mascota:", initialvalue=self.state["pet"]["name"], parent=self.root)
+            name = simpledialog.askstring(self.t("btn_hatch"), self.t("name_title"), initialvalue=self.state["pet"]["name"], parent=self.root)
             if name is not None:
                 sp = hatch_egg(self.state, name, self.sim_now)
-                sp_lbl = SPECIES_LABELS[sp][self.lang()]
-                self.caption_override = f"¡Del huevo nació {self.state['pet']['name']} ({sp_lbl})!"
+                sp_lbl = self.t("species_" + sp)
+                self.caption_override = self.t("msg_hatched", self.state["pet"]["name"], sp_lbl)
                 self.current_frame = "happy_talk"
                 self.save_state()
                 self.refresh_ui()
@@ -648,14 +681,14 @@ def launch_gui() -> None:
 
         def do_new_egg(self) -> None:
             self.pause_animation()
-            name = simpledialog.askstring("Nuevo huevo", "Nombre del nuevo huevo:", initialvalue="Mochi", parent=self.root)
+            name = simpledialog.askstring(self.t("btn_new_egg"), self.t("name_title"), initialvalue="Mochi", parent=self.root)
             if name is not None:
                 fresh = new_default_state(self.sim_now)["pet"]
                 fresh["name"] = name.strip()[:24] or "Mochi"
                 self.state["pet"] = fresh
                 if sum(self.state["inventory"].values()) < 2:
                     self.state["inventory"]["apple"] += 2 - sum(self.state["inventory"].values())
-                self.caption_override = f"Has preparado un nuevo huevo para {fresh['name']}."
+                self.caption_override = self.t("msg_new_egg")
                 self.current_frame = "egg"
                 self.save_state()
                 self.refresh_ui()
@@ -664,7 +697,7 @@ def launch_gui() -> None:
         def do_clean(self) -> None:
             pet = self.state["pet"]
             if pet["poops"] == 0 and pet["hygiene"] >= 98:
-                self.caption_override = f"{pet['name']} ya está completamente limpio."
+                self.caption_override = self.t("msg_already_clean", pet["name"])
                 self.refresh_ui()
                 return
             before = pet["hygiene"]
@@ -672,7 +705,7 @@ def launch_gui() -> None:
             pet["poops"] = 0
             pet["poop_accum_hours"] = 0.0
             recover_neglect(pet)
-            self.caption_override = f"¡Todo reluciente! (+{int(round(pet['hygiene'] - before))} Higiene)."
+            self.caption_override = self.t("msg_cleaned", round(pet["hygiene"] - before))
             self.save_state()
             self.refresh_ui()
             self.play_action_anim("joy")
@@ -682,14 +715,14 @@ def launch_gui() -> None:
             elapsed = self.sim_now - pet["last_pet_at"]
             if elapsed < 1800:
                 rem = max(1, math.ceil((1800 - elapsed) / 60))
-                self.caption_override = f"Espera {rem} min para volver a acariciar."
+                self.caption_override = self.t("msg_pet_cooldown", rem)
                 self.refresh_ui()
                 return
             before = pet["happiness"]
             pet["last_pet_at"] = self.sim_now
             pet["happiness"] = clamp(pet["happiness"] + 12, 0, 100)
             recover_neglect(pet)
-            self.caption_override = f"¡A {pet['name']} le encantó la caricia! (+{int(round(pet['happiness'] - before))} Ánimo)."
+            self.caption_override = self.t("msg_petted", pet["name"], round(pet["happiness"] - before))
             self.save_state()
             self.refresh_ui()
             self.play_action_anim("joy")
@@ -698,12 +731,12 @@ def launch_gui() -> None:
             self.pause_animation()
             total = sum(self.state["inventory"].values())
             if total <= 0:
-                messagebox.showinfo("Despensa vacía", "No te queda comida. Usa '+15m lectura' o lee para conseguir comida.", parent=self.root)
+                messagebox.showinfo(self.t("feed_title"), self.t("sim_empty"), parent=self.root)
                 self.resume_animation()
                 return
 
             win = tk.Toplevel(self.root)
-            win.title("Despensa")
+            win.title(self.t("feed_title"))
             win.configure(bg="#FFFFFF", padx=14, pady=12)
             win.transient(self.root)
             win.grab_set()
@@ -713,13 +746,13 @@ def launch_gui() -> None:
                 self.resume_animation()
 
             win.protocol("WM_DELETE_WINDOW", close_win)
-            tk.Label(win, text="Elige una comida:", font=("DejaVu Sans", 11, "bold"), bg="#FFFFFF").pack(pady=(0, 8))
+            tk.Label(win, text=self.t("feed_card_hint", self.state["pet"]["name"]), font=("DejaVu Sans", 11, "bold"), bg="#FFFFFF").pack(pady=(0, 8))
 
             for fid in FOOD_ORDER:
                 qty = self.state["inventory"][fid]
                 if qty > 0:
                     f = FOODS[fid]
-                    label = f"{f[self.lang()]} (x{qty})  +{f['hunger']} Hambre, +{f['happiness']} Ánimo"
+                    label = self.t("feed_item_label", self.t("food_" + fid), qty, f["hunger"], f["happiness"])
 
                     def on_pick(chosen: str = fid) -> None:
                         win.destroy()
@@ -731,25 +764,25 @@ def launch_gui() -> None:
                         pet["hygiene"] = clamp(pet["hygiene"] + fd["hygiene"], 0, 100)
                         pet["poop_accum_hours"] += 2.5
                         recover_neglect(pet)
-                        self.caption_override = f"{pet['name']} comió {fd[self.lang()]} (+{fd['hunger']} Hambre, +{fd['happiness']} Ánimo)."
+                        self.caption_override = self.t("msg_fed", pet["name"], self.t("food_" + chosen), fd["hunger"], fd["happiness"])
                         self.save_state()
                         self.refresh_ui()
                         self.play_action_anim("eat")
 
                     tk.Button(win, text=label, command=on_pick, bg="#FFFFFF", bd=1, relief="solid", pady=6, padx=10).pack(fill="x", pady=3)
 
-            tk.Button(win, text="Cancelar", command=close_win, bg="#FFFFFF", bd=1, relief="solid", pady=5).pack(fill="x", pady=(8, 0))
+            tk.Button(win, text=self.t("btn_cancel"), command=close_win, bg="#FFFFFF", bd=1, relief="solid", pady=5).pack(fill="x", pady=(8, 0))
 
         def show_minigame(self) -> None:
             self.pause_animation()
             win = tk.Toplevel(self.root)
-            win.title("Jugar: ¿Adónde mirará?")
+            win.title(self.t("sim_game"))
             win.configure(bg="#FFFFFF", padx=16, pady=12)
             win.transient(self.root)
             win.grab_set()
 
             state_g = {"round": 1, "wins": 0, "done": False}
-            lbl_info = tk.Label(win, text="Ronda 1 / 3  •  Aciertos: 0", font=("DejaVu Sans", 10, "bold"), bg="#FFFFFF")
+            lbl_info = tk.Label(win, text=self.t("sim_round", 1, 0), font=("DejaVu Sans", 10, "bold"), bg="#FFFFFF")
             lbl_info.pack(pady=4)
 
             stage_g = tk.Frame(win, bg="#FFFFFF")
@@ -761,7 +794,7 @@ def launch_gui() -> None:
             lbl_arrow_r = tk.Label(stage_g, bg="#FFFFFF", width=48)
             lbl_arrow_r.pack(side="left", padx=6)
 
-            lbl_msg = tk.Label(win, text=f"Elige izquierda o derecha antes de que {self.state['pet']['name']} mire.", bg="#FFFFFF", wraplength=280)
+            lbl_msg = tk.Label(win, text=self.t("sim_pick", self.state["pet"]["name"]), bg="#FFFFFF", wraplength=280)
             lbl_msg.pack(pady=6)
 
             btn_row = tk.Frame(win, bg="#FFFFFF")
@@ -785,7 +818,7 @@ def launch_gui() -> None:
                     state_g["wins"] += 1
                 lbl_arrow_l.configure(image=self.get_tk_image("arrow_left.png", 40) if ans == "left" else "")
                 lbl_arrow_r.configure(image=self.get_tk_image("arrow_right.png", 40) if ans == "right" else "")
-                dir_txt = "izquierda" if ans == "left" else "derecha"
+                dir_txt = self.t("sim_" + ans)
 
                 if state_g["round"] >= 3:
                     state_g["done"] = True
@@ -795,41 +828,43 @@ def launch_gui() -> None:
                     pet["happiness"] = clamp(pet["happiness"] + gain, 0, 100)
                     pet["hunger"] = clamp(pet["hunger"] - 5, 0, 100)
                     recover_neglect(pet)
-                    self.caption_override = f"{'¡Victoria!' if won else 'Buen intento.'} +{gain} Ánimo."
+                    self.caption_override = self.t("msg_game_won" if won else "msg_game_lost", gain)
                     self.save_state()
                     self.refresh_ui()
-                    lbl_info.configure(text=f"Ronda 3 / 3  •  Aciertos: {state_g['wins']}")
-                    lbl_msg.configure(text=f"{'¡Ganaste!' if won else 'Fin del juego'} ({state_g['wins']}/3) • +{gain} Ánimo")
+                    lbl_info.configure(text=self.t("sim_round", 3, state_g["wins"]))
+                    lbl_msg.configure(text=self.caption_override)
                     for w in btn_row.winfo_children():
                         w.destroy()
-                    tk.Button(btn_row, text="Volver", command=close_game, bg="#FFFFFF", bd=1, relief="solid", pady=6).pack(fill="x")
+                    tk.Button(btn_row, text=self.t("btn_back"), command=close_game, bg="#FFFFFF", bd=1, relief="solid", pady=6).pack(fill="x")
                 else:
                     state_g["round"] += 1
-                    lbl_info.configure(text=f"Ronda {state_g['round']} / 3  •  Aciertos: {state_g['wins']}")
-                    lbl_msg.configure(text=f"{'¡Acertaste!' if hit else '¡Ups!'} Miró a la {dir_txt}.")
+                    lbl_info.configure(text=self.t("sim_round", state_g["round"], state_g["wins"]))
+                    lbl_msg.configure(text=self.t("sim_hit" if hit else "sim_miss") + " " + dir_txt)
 
-            tk.Button(btn_row, text="◀ Izquierda", command=lambda: play_turn("left"), bg="#FFFFFF", bd=1, relief="solid", pady=6).pack(side="left", expand=True, fill="x", padx=3)
-            tk.Button(btn_row, text="Derecha ▶", command=lambda: play_turn("right"), bg="#FFFFFF", bd=1, relief="solid", pady=6).pack(side="left", expand=True, fill="x", padx=3)
+            tk.Button(btn_row, text="◀ " + self.t("sim_left"), command=lambda: play_turn("left"), bg="#FFFFFF", bd=1, relief="solid", pady=6).pack(side="left", expand=True, fill="x", padx=3)
+            tk.Button(btn_row, text=self.t("sim_right") + " ▶", command=lambda: play_turn("right"), bg="#FFFFFF", bd=1, relief="solid", pady=6).pack(side="left", expand=True, fill="x", padx=3)
 
         def show_memorial(self) -> None:
             self.pause_animation()
             mem = self.state["memorial"]
             if not mem:
-                messagebox.showinfo("Historial", "Todavía no hay mascotas en el historial.", parent=self.root)
+                messagebox.showinfo(self.t("btn_memorial"), self.t("memorial_empty"), parent=self.root)
             else:
                 lines = []
                 for e in mem:
-                    sp = SPECIES_LABELS.get(e.get("species", "cat"), SPECIES_LABELS["cat"])[self.lang()]
-                    st = STAGE_LABELS.get(e.get("stage", "baby"), STAGE_LABELS["baby"])[self.lang()]
-                    d = dt.datetime.fromtimestamp(e.get("died_at", self.sim_now)).strftime("%Y-%m-%d")
-                    lines.append(f"• {e['name']} ({sp} - {st}) — {e['age_days']} días, {e['reading_minutes']} min ({d})")
-                messagebox.showinfo("Historial de mascotas", "\n".join(lines), parent=self.root)
+                    sp = self.t("species_" + (e.get("species") or "cat"))
+                    st = self.t("stage_" + (e.get("stage") or "baby"))
+                    fmt = "%d/%m/%Y" if self.lang() == "pt_br" else "%Y-%m-%d"
+                    d = dt.datetime.fromtimestamp(e.get("died_at", self.sim_now)).strftime(fmt)
+                    lines.append(self.t("memorial_entry", e["name"], self.t("header_species_stage", sp, st),
+                                        e["age_days"], e["reading_minutes"], d))
+                messagebox.showinfo(self.t("memorial_title"), "\n".join(lines), parent=self.root)
             self.resume_animation()
 
         def show_settings(self) -> None:
             self.pause_animation()
             win = tk.Toplevel(self.root)
-            win.title("Ajustes")
+            win.title(self.t("settings_title"))
             win.configure(bg="#FFFFFF", padx=14, pady=12)
             win.transient(self.root)
             win.grab_set()
@@ -848,24 +883,29 @@ def launch_gui() -> None:
                 self.show_settings()
 
             def toggle_lang() -> None:
-                self.state["settings"]["language"] = "en" if self.lang() == "es" else "es"
+                idx = (SIM_LANGUAGES.index(self.lang()) + 1) % len(SIM_LANGUAGES)
+                self.state["settings"]["language"] = SIM_LANGUAGES[idx]
+                self.strings = load_strings(self.lang())
+                self.caption_override = None
+                self.dev_bar.destroy()
+                self.build_dev_bar()
                 self.save_state()
                 win.destroy()
                 self.refresh_ui()
                 self.show_settings()
 
             def change_goal() -> None:
-                val = simpledialog.askinteger("Objetivo diario", "Minutos al día (5-240):", initialvalue=self.state["settings"]["daily_goal_minutes"], minvalue=5, maxvalue=240, parent=win)
+                val = simpledialog.askinteger(self.t("setting_goal_title"), self.t("sim_minutes"), initialvalue=self.state["settings"]["daily_goal_minutes"], minvalue=5, maxvalue=240, parent=win)
                 if val:
                     self.state["settings"]["daily_goal_minutes"] = val
                     self.save_state()
                     self.refresh_ui()
 
-            anim_txt = "Activadas" if self.state["settings"].get("animations_enabled", True) else "Desactivadas"
-            tk.Button(win, text=f"Objetivo diario: {self.state['settings']['daily_goal_minutes']} min", command=change_goal, bg="#FFFFFF", bd=1, relief="solid", pady=6).pack(fill="x", pady=3)
-            tk.Button(win, text=f"Idioma: {self.lang().upper()}", command=toggle_lang, bg="#FFFFFF", bd=1, relief="solid", pady=6).pack(fill="x", pady=3)
-            tk.Button(win, text=f"Animaciones e-ink: {anim_txt}", command=toggle_anim, bg="#FFFFFF", bd=1, relief="solid", pady=6).pack(fill="x", pady=3)
-            tk.Button(win, text="Cerrar", command=close_s, bg="#FFFFFF", bd=1, relief="solid", pady=6).pack(fill="x", pady=(8, 0))
+            anim_txt = self.t("val_on" if self.state["settings"].get("animations_enabled", True) else "val_off")
+            tk.Button(win, text=self.t("setting_goal", self.state["settings"]["daily_goal_minutes"]), command=change_goal, bg="#FFFFFF", bd=1, relief="solid", pady=6).pack(fill="x", pady=3)
+            tk.Button(win, text=self.t("setting_lang", self.t("lang_name_" + self.lang())), command=toggle_lang, bg="#FFFFFF", bd=1, relief="solid", pady=6).pack(fill="x", pady=3)
+            tk.Button(win, text=self.t("setting_animations", anim_txt), command=toggle_anim, bg="#FFFFFF", bd=1, relief="solid", pady=6).pack(fill="x", pady=3)
+            tk.Button(win, text=self.t("btn_back"), command=close_s, bg="#FFFFFF", bd=1, relief="solid", pady=6).pack(fill="x", pady=(8, 0))
 
         # Dev testing toolbar actions
         def dev_add_reading(self, minutes: int) -> None:
@@ -874,13 +914,13 @@ def launch_gui() -> None:
             self.state["reading"]["today_seconds"] += minutes * 60
             info = sync_reading(self.state, today, yday)
             if info["foods_granted"]:
-                names = ", ".join(FOODS[f][self.lang()] for f in info["foods_granted"])
-                self.caption_override = f"¡Objetivo cumplido! Ganaste: {names}"
+                names = ", ".join(self.t("food_" + f) for f in info["foods_granted"])
+                self.caption_override = self.t("reading_reward_banner", names)
             elif info["extra_foods"]:
-                names = ", ".join(FOODS[f][self.lang()] for f in info["extra_foods"])
-                self.caption_override = f"¡Bonus lectura extra! +{names}"
+                names = ", ".join(self.t("food_" + f) for f in info["extra_foods"])
+                self.caption_override = self.t("reading_extra_banner", names)
             else:
-                self.caption_override = f"+{minutes} min leídos hoy."
+                self.caption_override = self.t("sim_added", minutes)
             self.save_state()
             self.refresh_ui()
 
@@ -888,11 +928,11 @@ def launch_gui() -> None:
             self.sim_now += hours * 3600
             ev = tick_state(self.state, self.sim_now)
             if ev["died"]:
-                self.caption_override = f"{self.state['pet']['name']} falleció por abandono (+{hours}h)."
+                self.caption_override = self.t("status_dead", self.state["pet"]["name"], get_pet_age_days(self.state["pet"], self.sim_now))
             elif ev["evolved_to"]:
-                self.caption_override = f"¡{self.state['pet']['name']} evolucionó a {ev['evolved_to']}!"
+                self.caption_override = self.t("status_evolved", self.state["pet"]["name"], self.t("stage_" + ev["evolved_to"]))
             else:
-                self.caption_override = f"Avanzaron +{hours}h."
+                self.caption_override = self.t("sim_skip", hours)
             self.save_state()
             self.refresh_ui()
             self.resume_animation()
@@ -909,7 +949,7 @@ def launch_gui() -> None:
                 pet["species"] = SPECIES_ORDER[idx]
             pet["alive"] = True
             self.current_frame = None
-            self.caption_override = f"Vista previa: {SPECIES_LABELS[pet['species']]['es']}"
+            self.caption_override = self.t("sim_preview") + ": " + self.t("species_" + pet["species"])
             self.save_state()
             self.refresh_ui()
             self.resume_animation()
@@ -926,14 +966,16 @@ def launch_gui() -> None:
             if nxt != "egg" and not pet.get("hatched_at"):
                 pet["hatched_at"] = self.sim_now
             self.current_frame = None
-            self.caption_override = f"Etapa: {STAGE_LABELS[nxt]['es']}"
+            self.caption_override = self.t("sim_stage") + ": " + self.t("stage_" + nxt)
             self.save_state()
             self.refresh_ui()
             self.resume_animation()
 
         def dev_hard_reset(self) -> None:
             self.sim_now = time.time()
+            lang = self.lang()
             self.state = new_default_state(self.sim_now)
+            self.state["settings"]["language"] = lang
             self.current_frame = None
             self.caption_override = None
             self.save_state()
@@ -948,11 +990,12 @@ def launch_gui() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description="KindlePet local desktop simulator.")
     parser.add_argument("--self-test", action="store_true", help="Run headless verification checks and exit.")
+    parser.add_argument("--language", choices=SIM_LANGUAGES, help="Initial simulator language.")
     args = parser.parse_args()
     if args.self_test:
         run_self_test()
     else:
-        launch_gui()
+        launch_gui(args.language)
 
 
 if __name__ == "__main__":

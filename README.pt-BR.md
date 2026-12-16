@@ -89,6 +89,16 @@ Se você usa o [Bookshelf](https://github.com/AndyHazz/bookshelf.koplugin), ativ
 
 </details>
 
+## Como experimentar no computador
+
+Com Python 3, Tkinter e Pillow, abra o terminal na pasta do projeto e execute o simulador em português brasileiro.
+
+```sh
+python tools/simulator.py --language pt_br
+```
+
+Use **+15 min de leitura** duas vezes para testar o aviso da meta inicial. Os botões **Animal** e **Fase** permitem conferir os nomes. O simulador tem um jogo de adivinhar a direção e usa dados de teste separados. Para conferir os dois minijogos do plugin e a aparência na tela de tinta eletrônica, abra o KindlePet no KOReader.
+
 ## Como editar a tradução
 
 As frases ficam em [`pt_br.lua`](kindlepet.koplugin/kindlepet/locales/pt_br.lua). Para mudar o que aparece quando o bichinho recebe carinho, edite o texto de `msg_petted`. Mantenha `%s` no lugar do nome e `%d` no lugar dos pontos. A chave à esquerda do sinal de igual identifica a mensagem no programa.
