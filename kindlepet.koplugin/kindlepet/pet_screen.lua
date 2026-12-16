@@ -271,7 +271,7 @@ function PetScreen:playActionAnimation(kind)
 end
 
 function PetScreen:getLang()
-    local setting = (self.state and self.state.settings and self.state.settings.language) or "es"
+    local setting = (self.state and self.state.settings and self.state.settings.language) or "auto"
     return I18n.resolveLanguage(setting)
 end
 

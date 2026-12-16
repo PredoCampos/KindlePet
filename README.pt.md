@@ -4,7 +4,7 @@
 
 **Um mascote virtual estilo Tamagotchi e-ink para KOReader (Preto e Branco + Cores automáticas) — movido pela sua leitura diária.**
 
-[Español](README.es.md) • [English](README.md) • [Français](README.fr.md) • [Italiano](README.it.md) • **Português**
+[Español](README.es.md) • [English](README.md) • [Français](README.fr.md) • [Italiano](README.it.md) • **Português (Portugal)** • [Português (Brasil)](README.pt-BR.md)
 
 <img src="docs/screenshots/pet_screen.png" alt="Ecrã principal do KindlePet" width="320" />
 
@@ -24,7 +24,7 @@ O **KindlePet** transforma o seu Kindle, Kobo ou qualquer leitor com KOReader nu
 - **Interface tátil com percentagens exatas:** Por baixo do mascote existem 3 círculos grandes com as **percentagens exatas** e ações rápidas: toque no **mascote** para dar carinho, **garfo e faca** para abrir a despensa, **sabonete** para limpar e **cara sorridente** para jogar.
 - **Despensa visual (8 itens):** Ilustrações PNG para **Maçã, Onigiri, Hambúrguer, Ramen, Gelado, Bolo, Chá verde** e o especial **Doce dourado** (recupera uma série de leitura perdida sem alterar fome nem ânimo).
 - **2 Minijogos + Esperas:** Toque na **Cara sorridente** para abrir **Copos** (1 h), **Pedra, Papel, Tesoura** apenas com ícones (1 h) e **Carinho** (30 min). O reinício manual de um mascote vivo tem espera de 24 h.
-- **5 Idiomas:** Tradução completa em **Português, Español, English, Français e Italiano**.
+- **6 opções de idioma** com deteção automática ou seleção manual em Definições gerais. Português de Portugal, português do Brasil, espanhol, inglês, francês e italiano.
 - **Integração Bookshelf e SimpleUI:** Compatível nativamente com [`AndyHazz/bookshelf.koplugin`](https://github.com/AndyHazz/bookshelf.koplugin) e [`simpleui.koplugin`](https://github.com/doctorhetfield-cmd/simpleui.koplugin).
 - **Atualizações seguras:** Os seus dados ficam na pasta `settings/` do KOReader e nunca se perdem ao atualizar.
 

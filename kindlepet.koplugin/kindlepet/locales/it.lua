@@ -119,7 +119,8 @@ return {
     lang_name_en = "English",
     lang_name_fr = "Français",
     lang_name_it = "Italiano",
-    lang_name_pt = "Português",
+    lang_name_pt = "Português (Portugal)",
+    lang_name_pt_br = "Português (Brasil)",
     lang_name_auto = "Automatico (%s)",
     setting_rename = "Rinomina (%s)",
     setting_animations = "Animazioni e-ink: %s",
@@ -156,7 +157,7 @@ Ogni 3 giorni consecutivi ricevi un premio speciale (Torta, Tè verde, Gelato o 
 3. Faccina felice (Umore) → Menu Bicchieri (1 h), Sasso, Carta, Forbici (1 h) e Accarezza (30 min). Fino a 5 premi al giorno.
 
 • Animali, colori, evoluzione e cure
-Ogni uovo schiude 1 di 10 animali: Cane, Gatto, Gallina, Rana, Axolotl, Scoiattolo, Drago, Gufo, Serpente o Criceto. Supporta modalità a colori e 5 lingue (Español, English, Français, Italiano, Português). Evolve con giorni e minuti letti (Uovo → Cucciolo → Giovane → Adulto). Riavvio manuale limitato a 1 volta ogni 24 ore.
+Ogni uovo schiude 1 di 10 animali: Cane, Gatto, Gallina, Rana, Axolotl, Scoiattolo, Drago, Gufo, Serpente o Criceto. Supporta modalità a colori e 6 opzioni di lingua (Español, English, Français, Italiano, Português (Portugal), Português (Brasil)). Evolve con giorni e minuti letti (Uovo → Cucciolo → Giovane → Adulto). Riavvio manuale limitato a 1 volta ogni 24 ore.
 
 • Bookshelf, SimpleUI e aggiornamenti sicuri
 Compatibile con Bookshelf e SimpleUI sulla schermata iniziale. I salvataggi restano fuori dalla cartella del plugin.]],

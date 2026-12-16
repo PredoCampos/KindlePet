@@ -4,7 +4,7 @@
 
 **Tu mascota virtual estilo Tamagotchi para KOReader (Blanco y Negro + Color automático), conectada con tu lectura diaria.**
 
-**Español** • [English](README.md) • [Français](README.fr.md) • [Italiano](README.it.md) • [Português](README.pt.md)
+**Español** • [English](README.md) • [Français](README.fr.md) • [Italiano](README.it.md) • [Português (Portugal)](README.pt.md) • [Português (Brasil)](README.pt-BR.md)
 
 <img src="docs/screenshots/pet_screen.png" alt="Pantalla principal de KindlePet" width="320" />
 
@@ -24,7 +24,7 @@
 - **Interfaz táctil y porcentajes exactos:** Debajo de tu mascota (cuando ya ha nacido) salen 3 circulitos grandes con su **porcentaje exacto** que sirven de accesos directos: toca la **mascota** para acariciarla, **tenedor y cuchillo** para comer, **jabón** para limpiar y **carita feliz** para jugar.
 - **Despensa visual (8 ítems):** Ilustraciones PNG para **Manzana, Onigiri, Hamburguesa, Ramen, Helado, Pastel, Té verde** y el especial **Caramelo dorado** (recupera una racha perdida sin tocar hambre ni ánimo); los agotados a `x0` salen grises.
 - **2 Minijuegos + Cooldowns:** Al tocar la **Carita feliz** se abre un menú visual con **Vasitos** (1 h), **Piedra, Papel, Tijera** solo con iconos (1 h) y **Acariciar** (30 min). Además, el reinicio manual tiene espera de 24 h mientras tu mascota vive.
-- **5 Idiomas:** Disponible en **Español, English, Français, Italiano y Português** (detección automática o manual en Ajustes generales).
+- **6 opciones de idioma:** español, inglés, francés, italiano, portugués de Portugal y portugués de Brasil. Detección automática o selección manual en Ajustes generales.
 - **Integración con Bookshelf y SimpleUI:** Compatible con [`AndyHazz/bookshelf.koplugin`](https://github.com/AndyHazz/bookshelf.koplugin) y [`simpleui.koplugin`](https://github.com/doctorhetfield-cmd/simpleui.koplugin) para mostrar tu mascota directamente al abrir el lector.
 - **Actualizaciones seguras:** Tu partida, mascota, racha e historial se guardan en la carpeta `settings/` de KOReader, así que nunca los pierdes al actualizar.
 

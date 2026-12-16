@@ -4,7 +4,7 @@
 
 **Votre compagnon virtuel façon Tamagotchi pour KOReader (Noir et Blanc + Couleur automatique), lié à votre lecture quotidienne.**
 
-[Español](README.es.md) • [English](README.md) • **Français** • [Italiano](README.it.md) • [Português](README.pt.md)
+[Español](README.es.md) • [English](README.md) • **Français** • [Italiano](README.it.md) • [Português (Portugal)](README.pt.md) • [Português (Brasil)](README.pt-BR.md)
 
 <img src="docs/screenshots/pet_screen.png" alt="Écran principal de KindlePet" width="320" />
 
@@ -24,7 +24,7 @@
 - **Interface tactile épurée avec pourcentages exacts :** Sous votre compagnon déjà éclos s'affichent 3 cercles avec leur **pourcentage exact** qui servent de commandes directes : touchez le **compagnon** pour le caresser, la **fourchette et couteau** pour nourrir, le **savon** pour nettoyer et le **visage souriant** pour jouer.
 - **Garde-manger visuel (8 aliments) :** Icônes PNG pour **Pomme, Onigiri, Burger, Ramen, Glace, Gâteau, Thé vert** et le rare **Bonbon doré** (restaure une série de lecture perdue sans modifier la faim ni l'humeur) ; les aliments à `x0` apparaissent grisés.
 - **2 Mini-jeux + Délais d'attente :** Touchez le cercle **Sourire** pour ouvrir le menu visuel : **Gobelets** (1 h), **Pierre, Feuille, Ciseaux** uniquement par icônes (1 h) et **Caresser** (30 min). La réinitialisation manuelle a également un délai de 24 h.
-- **5 Langues :** Traduction complète en **Français, Español, English, Italiano et Português** (détection automatique depuis KOReader ou choix manuel dans Paramètres généraux).
+- **6 options de langue** avec détection automatique ou sélection manuelle dans les paramètres généraux. Français, espagnol, anglais, italien, portugais du Portugal et portugais du Brésil.
 - **Intégration Bookshelf et SimpleUI :** Compatible nativement avec [`AndyHazz/bookshelf.koplugin`](https://github.com/AndyHazz/bookshelf.koplugin) et [`simpleui.koplugin`](https://github.com/doctorhetfield-cmd/simpleui.koplugin).
 - **Mises à jour sûres :** Votre sauvegarde (animal, inventaire, série et historique) est stockée dans le dossier `settings/` de KOReader et reste intacte à chaque mise à jour.
 

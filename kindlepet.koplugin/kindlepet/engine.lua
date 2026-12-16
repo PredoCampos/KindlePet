@@ -1,20 +1,22 @@
 local Engine = {}
 
 local SCRIPT_DIR = (debug.getinfo(1, "S").source:match("^@(.*/)") or "")
-local function loadCatalog()
-    if package.loaded["kindlepet/catalog"] then
-        return package.loaded["kindlepet/catalog"]
+local function loadLocal(name)
+    local mod_name = "kindlepet/" .. name
+    if package.loaded[mod_name] then
+        return package.loaded[mod_name]
     end
-    local ok, mod = pcall(require, "kindlepet/catalog")
+    local ok, mod = pcall(require, mod_name)
     if ok and mod then
         return mod
     end
-    mod = assert(dofile(SCRIPT_DIR .. "catalog.lua"))
-    package.loaded["kindlepet/catalog"] = mod
+    mod = assert(dofile(SCRIPT_DIR .. name .. ".lua"))
+    package.loaded[mod_name] = mod
     return mod
 end
 
-local Catalog = loadCatalog()
+local Catalog = loadLocal("catalog")
+local I18n = loadLocal("i18n")
 
 Engine.STATE_VERSION = Catalog.STATE_VERSION
 Engine.PET_COOLDOWN_SECONDS = Catalog.PET_COOLDOWN_SECONDS
@@ -93,7 +95,7 @@ function Engine.newDefaultState(now)
         version = Engine.STATE_VERSION,
         settings = {
             daily_goal_minutes = 30,
-            language = "es",
+            language = "auto",
             animations_enabled = true,
             color_mode = "auto",
         },
@@ -143,10 +145,7 @@ function Engine.normalizeState(raw, now)
     else
         local goal = tonumber(raw.settings.daily_goal_minutes) or 30
         raw.settings.daily_goal_minutes = clamp(math.floor(goal), 5, 240)
-        local lang = raw.settings.language
-        if lang ~= "es" and lang ~= "en" and lang ~= "fr" and lang ~= "it" and lang ~= "pt" and lang ~= "auto" then
-            raw.settings.language = "es"
-        end
+        raw.settings.language = I18n.normalizeSetting(raw.settings.language)
         local cmode = raw.settings.color_mode
         if cmode ~= "auto" and cmode ~= "color" and cmode ~= "bw" then
             raw.settings.color_mode = "auto"

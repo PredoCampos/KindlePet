@@ -4,7 +4,9 @@
 
 **A classic e-ink Tamagotchi virtual pet for KOReader (B/W & auto Color) — powered by your daily reading.**
 
-[Español](README.es.md) • **English** • [Français](README.fr.md) • [Italiano](README.it.md) • [Português](README.pt.md)
+[Español](README.es.md) • **English** • [Français](README.fr.md) • [Italiano](README.it.md) • [Português (Portugal)](README.pt.md) • [Português (Brasil)](README.pt-BR.md)
+
+**Este fork inclui português brasileiro. [Veja como instalar e escolher o idioma](README.pt-BR.md).**
 
 <img src="docs/screenshots/pet_screen.png" alt="KindlePet main screen" width="320" />
 
@@ -24,7 +26,7 @@
 - **Clean, touch-first e-ink interface:** Big circular meters with **exact percentages** sit below your hatched pet and double as quick actions — tap the **pet** to pet them, **fork & knife** to open your food pantry, **soap** to clean up, and **smiley face** for the visual play menu.
 - **Visual Food Pantry (8 items):** Monochrome or color PNG icons for **Apple, Onigiri, Burger, Ramen, Ice Cream, Cake, Green Tea**, and the rare **Golden Candy** (restores a lost reading streak without altering stats), with out-of-stock foods dimmed.
 - **2 Minigames + Cooldowns:** Tap the **Smiley** circle for a sprite-based menu with **Find Your Pet** (3 cups, 1h cooldown), **Rock, Paper, Scissors** (icon buttons, 1h cooldown), and **Pet** (30-min cooldown). Actions on cooldown turn gray with remaining minutes shown. (Manual living-pet resets also have a 24h cooldown.)
-- **5 Languages:** Full **English, Spanish, French, Italian, and Portuguese** localization (auto-detected from KOReader or selectable in General settings).
+- **6 language options:** English, Spanish, French, Italian, Portuguese (Portugal) and Portuguese (Brazil). New installations follow KOReader. You can also choose the language in General settings.
 - **Bookshelf & SimpleUI integration:** Works natively with [`AndyHazz/bookshelf.koplugin`](https://github.com/AndyHazz/bookshelf.koplugin) and registers a home screen widget card for [`simpleui.koplugin`](https://github.com/doctorhetfield-cmd/simpleui.koplugin) — tap either widget to launch KindlePet.
 - **Safe updates:** Your pet, inventory, streak, and history live in KOReader's `settings/` folder, completely safe when updating to newer versions.
 
@@ -55,6 +57,8 @@
 ---
 
 ## Installation
+
+**For Brazilian Portuguese**, [download this fork](https://github.com/PredoCampos/KindlePet/archive/refs/heads/main.zip), extract only the `kindlepet.koplugin` folder and follow steps 3–4 under Manual Installation. The App Store and upstream releases below install the original plugin.
 
 ### Option 1: KOReader App Store (Recommended)
 

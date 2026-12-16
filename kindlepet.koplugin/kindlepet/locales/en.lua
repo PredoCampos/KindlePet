@@ -119,7 +119,8 @@ return {
     lang_name_en = "English",
     lang_name_fr = "Français",
     lang_name_it = "Italiano",
-    lang_name_pt = "Português",
+    lang_name_pt = "Português (Portugal)",
+    lang_name_pt_br = "Português (Brasil)",
     lang_name_auto = "Auto (%s)",
     setting_rename = "Rename pet (%s)",
     setting_animations = "E-ink animations: %s",
@@ -156,7 +157,7 @@ Every 3-day streak grants a special treat (Cake, Green Tea, Ice Cream, or Golden
 3. Smiley face (Mood) → Visual menu with Shell Game (1h cooldown), Rock, Paper, Scissors (1h cooldown), and Pet (30 min). Up to 5 mood rewards/day.
 
 • Animals, Color Mode, growth & care
-Each egg hatches randomly into 1 of 10 animals: Dog, Cat, Chicken, Frog, Axolotl, Squirrel, Dragon, Owl, Snake, or Hamster. Supports Color Mode and 5 languages (Español, English, Français, Italiano, Português). Pets evolve with days alive & reading time (Egg → Baby → Young → Adult). Manual resets have a 24h cooldown while your pet is alive.
+Each egg hatches randomly into 1 of 10 animals: Dog, Cat, Chicken, Frog, Axolotl, Squirrel, Dragon, Owl, Snake, or Hamster. Supports Color Mode and 6 language options (Español, English, Français, Italiano, Português (Portugal), Português (Brasil)). Pets evolve with days alive & reading time (Egg → Baby → Young → Adult). Manual resets have a 24h cooldown while your pet is alive.
 
 • Bookshelf, SimpleUI & safe updates
 Compatible with Bookshelf and SimpleUI home widgets. Save data lives outside the plugin folder, so updating never erases your pet.]],

@@ -18,7 +18,7 @@ kindlepet.koplugin/
 └── kindlepet/
     ├── catalog.lua                  # Constants, species list, foods table, cooldowns, evolution rules
     ├── engine.lua                   # Pure game state logic (decay, rewards, evolution, reset cooldown)
-    ├── storage.lua                  # Persistent JSON save under KOReader DataStorage settings/
+    ├── storage.lua                  # Persistent save in KOReader settings/kindlepet.lua
     ├── reading_tracker.lua          # KOReader statistics.sqlite3 + session fallback timer
     ├── i18n.lua                     # Locale loader & resolution (auto + explicit locale cycling)
     ├── locales/
@@ -26,7 +26,8 @@ kindlepet.koplugin/
     │   ├── en.lua                   # English
     │   ├── fr.lua                   # French
     │   ├── it.lua                   # Italian
-    │   └── pt.lua                   # Portuguese
+    │   ├── pt.lua                   # Portuguese (Portugal)
+    │   └── pt_br.lua                # Portuguese (Brazil)
     ├── ui_helpers.lua               # Shared UI geometry, sprite/text helpers, tap bounds check
     ├── pet_screen.lua               # Main fullscreen UI & e-ink animation loop
     ├── settings_dialogs.lua         # Settings submenus, rename/hatch input, instructions, memorial
@@ -40,6 +41,7 @@ kindlepet.koplugin/
 tools/
 ├── generate_sprites.py              # Deterministic B/W + Color PNG generator (PIL/Pillow)
 ├── simulator.py                     # Desktop Python/Tkinter simulator & self-test
+├── test_i18n.lua                    # Locale coverage, placeholders and language settings
 ├── install_koreader_linux.sh        # Launches local KOReader AppImage linked to repo plugin
 └── package_release.sh               # Builds & verifies dist/kindlepet.koplugin.zip
 ```
@@ -49,10 +51,10 @@ tools/
 ## How to Extend KindlePet
 
 ### 1. Adding a Language
-1. Copy `kindlepet.koplugin/kindlepet/locales/en.lua` to `kindlepet/locales/<code>.lua` and translate every key.
+1. Copy `kindlepet.koplugin/kindlepet/locales/en.lua` to `<code>.lua` in the same directory. Translate the values, keeping the keys and format specifiers in order. Use lowercase codes with underscores, e.g. `pt_br` for KOReader's `pt_BR`.
 2. Add `lang_name_<code>` to **all** locale files so users can identify the language name in any UI language.
 3. Add `"<code>"` to `I18n.SUPPORTED_LOCALES` and `<code> = "lang_name_<code>"` to `I18n.LOCALE_NAMES` in `kindlepet/i18n.lua`.
-4. Whitelist `"<code>"` inside `Engine.normalizeState` in `kindlepet/engine.lua`.
+4. Run `luajit tools/test_i18n.lua` from the repository root. Saved settings use the same locale registry as the menu. Auto mode checks the regional code first, then the base language.
 5. Optionally add `README.<code>.md` and link it from all existing README headers.
 
 ### 2. Adding an Animal Species
@@ -86,6 +88,7 @@ for f in $(find kindlepet.koplugin -name '*.lua'); do
 done
 
 # 3. Run the Python simulator self-test
+luajit tools/test_i18n.lua
 python3 tools/simulator.py --self-test
 
 # 4. Run real KOReader locally on Linux (optional desktop visual QA)

@@ -4,7 +4,7 @@
 
 **Un animale virtuale Tamagotchi e-ink per KOReader (Bianco e Nero + Colori automatici) — alimentato dalla tua lettura quotidiana.**
 
-[Español](README.es.md) • [English](README.md) • [Français](README.fr.md) • **Italiano** • [Português](README.pt.md)
+[Español](README.es.md) • [English](README.md) • [Français](README.fr.md) • **Italiano** • [Português (Portugal)](README.pt.md) • [Português (Brasil)](README.pt-BR.md)
 
 <img src="docs/screenshots/pet_screen.png" alt="Schermata principale KindlePet" width="320" />
 
@@ -24,7 +24,7 @@
 - **Interfaccia touch con percentuali esatte:** Sotto il tuo animale ci sono 3 cerchi grandi con le **percentuali esatte** per le azioni rapide: tocca l'**animale** per accarezzarlo, **forchetta e coltello** per la dispensa, **saponetta** per pulire e **faccina felice** per il menu giochi.
 - **Dispensa visiva (8 oggetti):** Icone PNG per **Mela, Onigiri, Hamburger, Ramen, Gelato, Torta, Tè verde** e la rara **Caramella dorata** (recupera una serie di lettura persa senza modificare fame o umore).
 - **2 Minigiochi + Tempi di attesa:** Tocca il cerchio **Faccina felice** per aprire **Bicchieri** (1 h), **Sasso, Carta, Forbici** con sole icone (1 h) e **Accarezza** (30 min). Il riavvio manuale di un animale vivo ha un'attesa di 24 ore.
-- **5 Lingue:** Disponibile in **Italiano, Español, English, Français e Português**.
+- **6 opzioni di lingua** con rilevamento automatico o selezione manuale nelle impostazioni generali. Italiano, spagnolo, inglese, francese, portoghese del Portogallo e portoghese del Brasile.
 - **Integrazione Bookshelf e SimpleUI:** Compatibile nativamente con [`AndyHazz/bookshelf.koplugin`](https://github.com/AndyHazz/bookshelf.koplugin) e [`simpleui.koplugin`](https://github.com/doctorhetfield-cmd/simpleui.koplugin).
 - **Aggiornamenti sicuri:** Tutti i dati restano nella cartella `settings/` di KOReader e non vanno mai persi aggiornando il plugin.
 

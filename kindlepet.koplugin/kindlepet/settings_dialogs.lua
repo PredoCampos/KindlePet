@@ -137,7 +137,7 @@ function SettingsDialogs.showGeneralSettings(screen)
     screen:pauseAnimation()
     local lang = screen:getLang()
     local t = I18n.t
-    local cur_lang_setting = screen.state.settings.language or "es"
+    local cur_lang_setting = screen.state.settings.language or "auto"
     local lang_display
     if cur_lang_setting == "auto" then
         lang_display = t(lang, "lang_name_auto", t(lang, I18n.getLocaleNameKey(lang)))
@@ -503,7 +503,7 @@ function SettingsDialogs.showMemorialDialog(screen)
                 stage_label
             )
         end
-        local date_str = os.date("%Y-%m-%d", entry.died_at or os.time())
+        local date_str = os.date(lang == "pt_br" and "%d/%m/%Y" or "%Y-%m-%d", entry.died_at or os.time())
         table.insert(lines, t(
             lang,
             "memorial_entry",

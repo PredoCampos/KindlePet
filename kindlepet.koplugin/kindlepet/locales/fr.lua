@@ -119,7 +119,8 @@ return {
     lang_name_en = "English",
     lang_name_fr = "Français",
     lang_name_it = "Italiano",
-    lang_name_pt = "Português",
+    lang_name_pt = "Português (Portugal)",
+    lang_name_pt_br = "Português (Brasil)",
     lang_name_auto = "Auto (%s)",
     setting_rename = "Renommer (%s)",
     setting_animations = "Animations e-ink : %s",
@@ -156,7 +157,7 @@ Tous les 3 jours de série vous recevez une friandise spéciale (Gâteau, Thé v
 3. Visage souriant (Humeur) → Menu Gobelets (1 h), Pierre, Feuille, Ciseaux (1 h) et Caresser (30 min). Jusqu'à 5 récompenses/jour.
 
 • Animaux, mode couleur et soins
-Chaque œuf donne 1 des 10 animaux : Chien, Chat, Poule, Grenouille, Axolotl, Écureuil, Dragon, Hibou, Serpent ou Hamster. Compatible mode couleur et 5 langues (Español, English, Français, Italiano, Português). Évolution selon les jours et minutes lues (Œuf → Bébé → Jeune → Adulte). Réinitialisation manuelle limitée à 1 fois toutes les 24 h.
+Chaque œuf donne 1 des 10 animaux : Chien, Chat, Poule, Grenouille, Axolotl, Écureuil, Dragon, Hibou, Serpent ou Hamster. Compatible mode couleur et 6 options de langue (Español, English, Français, Italiano, Português (Portugal), Português (Brasil)). Évolution selon les jours et minutes lues (Œuf → Bébé → Jeune → Adulte). Réinitialisation manuelle limitée à 1 fois toutes les 24 h.
 
 • Bookshelf, SimpleUI et mises à jour sûres
 Compatible avec Bookshelf et SimpleUI sur l'écran d'accueil. La sauvegarde est hors du dossier du plugin, les mises à jour conservent votre partie intacte.]],

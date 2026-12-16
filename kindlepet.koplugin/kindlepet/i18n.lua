@@ -1,6 +1,6 @@
 local I18n = {}
 
-I18n.SUPPORTED_LOCALES = { "es", "en", "fr", "it", "pt" }
+I18n.SUPPORTED_LOCALES = { "es", "en", "fr", "it", "pt", "pt_br" }
 
 I18n.LOCALE_NAMES = {
     es = "lang_name_es",
@@ -8,6 +8,7 @@ I18n.LOCALE_NAMES = {
     fr = "lang_name_fr",
     it = "lang_name_it",
     pt = "lang_name_pt",
+    pt_br = "lang_name_pt_br",
 }
 
 local SCRIPT_DIR = (debug.getinfo(1, "S").source:match("^@(.*/)") or "")
@@ -35,6 +36,23 @@ function I18n.isSupported(code)
     return STRINGS[code] ~= nil
 end
 
+-- KOReader uses pt_BR. Keep the same lowercase keys for files and saved settings.
+local function supportedCode(value)
+    if type(value) ~= "string" then
+        return nil
+    end
+    local code = value:lower():gsub("-", "_"):match("^[^.@]+")
+    if I18n.isSupported(code) then
+        return code
+    end
+    local base = code and code:match("^([a-z]+)_")
+    return I18n.isSupported(base) and base or nil
+end
+
+function I18n.normalizeSetting(value)
+    return supportedCode(value) or "auto"
+end
+
 function I18n.getLocaleNameKey(code)
     return I18n.LOCALE_NAMES[code] or "lang_name_es"
 end
@@ -52,23 +70,16 @@ function I18n.nextLanguageSetting(current)
 end
 
 function I18n.resolveLanguage(setting)
-    if STRINGS[setting] then
+    setting = I18n.normalizeSetting(setting)
+    if setting ~= "auto" then
         return setting
     end
-    if setting == "auto" and G_reader_settings then
+    if G_reader_settings then
         local ok, ko_lang = pcall(function()
             return G_reader_settings:readSetting("language")
         end)
         if ok and type(ko_lang) == "string" and ko_lang ~= "" then
-            local lower = ko_lang:lower():gsub("-", "_")
-            if STRINGS[lower] then
-                return lower
-            end
-            local prefix = lower:sub(1, 2)
-            if STRINGS[prefix] then
-                return prefix
-            end
-            return "en"
+            return supportedCode(ko_lang) or "en"
         end
     end
     return "es"

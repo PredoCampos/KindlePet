@@ -119,8 +119,9 @@ return {
     lang_name_en = "English",
     lang_name_fr = "Français",
     lang_name_it = "Italiano",
-    lang_name_pt = "Português",
-    lang_name_auto = "Automático (%s)",
+    lang_name_pt = "Português (Portugal)",
+    lang_name_pt_br = "Português (Brasil)",
+    lang_name_auto = "Automático • %s",
     setting_rename = "Mudar nome (%s)",
     setting_animations = "Animações e-ink: %s",
     val_on = "Ativadas",
@@ -156,7 +157,7 @@ A cada 3 dias seguidos recebe um prémio especial (Bolo, Chá verde, Gelado ou D
 3. Cara sorridente (Ânimo) → Menu Copos (1 h), Pedra, Papel, Tesoura (1 h) e Carinho (30 min). Até 5 prémios por dia.
 
 • Animais, cores, evolução e cuidados
-Cada ovo gera aleatoriamente 1 de 10 animais: Cão, Gato, Galinha, Rã, Axolote, Esquilo, Dragão, Coruja, Cobra ou Hamster. Suporta modo de cores e 5 idiomas (Español, English, Français, Italiano, Português). Evolui com os dias e minutos lidos (Ovo → Bebé → Jovem → Adulto). Reinício manual limitado a 1 vez a cada 24 h.
+Cada ovo gera aleatoriamente 1 de 10 animais: Cão, Gato, Galinha, Rã, Axolote, Esquilo, Dragão, Coruja, Cobra ou Hamster. Suporta modo de cores e 6 opções de idioma (Español, English, Français, Italiano, Português (Portugal), Português (Brasil)). Evolui com os dias e minutos lidos (Ovo → Bebé → Jovem → Adulto). Reinício manual limitado a 1 vez a cada 24 h.
 
 • Bookshelf, SimpleUI e atualizações seguras
 Compatível com Bookshelf e SimpleUI no ecrã inicial. Os dados são guardados fora da pasta do plugin, por isso nunca os perde ao atualizar.]],

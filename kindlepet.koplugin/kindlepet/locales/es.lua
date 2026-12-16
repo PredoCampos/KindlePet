@@ -119,7 +119,8 @@ return {
     lang_name_en = "English",
     lang_name_fr = "Français",
     lang_name_it = "Italiano",
-    lang_name_pt = "Português",
+    lang_name_pt = "Português (Portugal)",
+    lang_name_pt_br = "Português (Brasil)",
     lang_name_auto = "Automático (%s)",
     setting_rename = "Renombrar mascota (%s)",
     setting_animations = "Animaciones e-ink: %s",
@@ -156,7 +157,7 @@ Cada 3 días seguidos cumpliendo tu meta recibes un premio especial (Pastel, Té
 3. Carita feliz (Ánimo) → Menú de Vasitos (1 h), Piedra, Papel, Tijera (1 h) y Acariciar (30 min). Hasta 5 premios de ánimo al día.
 
 • Animales, color, evolución y cuidados
-Al incubar nace al azar uno de 10 animales: Perro, Gato, Gallina, Rana, Ajolote, Ardilla, Dragón, Búho, Serpiente o Hámster. Se adapta automáticamente a color o B/N (Español, English, Français, Italiano, Português). Evolucionan con los días y minutos leídos (Huevo → Bebé → Joven → Adulto). Solo se puede reiniciar manualmente una vez cada 24 h.
+Al incubar nace al azar uno de 10 animales: Perro, Gato, Gallina, Rana, Ajolote, Ardilla, Dragón, Búho, Serpiente o Hámster. Se adapta automáticamente a color o B/N (Español, English, Français, Italiano, Português (Portugal), Português (Brasil)). Evolucionan con los días y minutos leídos (Huevo → Bebé → Joven → Adulto). Solo se puede reiniciar manualmente una vez cada 24 h.
 
 • Bookshelf, SimpleUI y actualizaciones
 Compatible con Bookshelf y SimpleUI para tener tu mascota visible al abrir el lector. Tu partida se guarda fuera del plugin, así que actualizar nunca borra tu mascota.]],
