@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Deterministic black-and-white Tamagotchi cute animal pixel-art & animation sprite generator."""
+"""Gera as imagens dos bichinhos e os quadros de animação do KindlePet."""
 
-import argparse
 import math
 from collections import deque
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from PIL import Image, ImageDraw, ImageFont
+
+if __package__:
+    from .cli_pt_br import criar_parser
+else:
+    from cli_pt_br import criar_parser
 
 PALETTE: Dict[str, Tuple[int, int, int]] = {
     ".": (255, 255, 255),  # pure white background
@@ -2206,7 +2210,7 @@ def render_stat_circle(
     pixels = img.load()
     for y, row in enumerate(grid):
         if len(row) != w:
-            raise ValueError(f"Row {y} has length {len(row)}, expected {w}")
+            raise ValueError(f"A linha {y} tem {len(row)} pixels. O tamanho esperado é {w}.")
         is_filled_row = y >= fill_top_y
         for x, ch in enumerate(row):
             if ch == "#":
@@ -2253,7 +2257,7 @@ def render_grid(grid: List[str], target_size: int) -> Image.Image:
     pixels = img.load()
     for y, row in enumerate(grid):
         if len(row) != w:
-            raise ValueError(f"Row {y} has length {len(row)}, expected {w}")
+            raise ValueError(f"A linha {y} tem {len(row)} pixels. O tamanho esperado é {w}.")
         for x, ch in enumerate(row):
             pixels[x, y] = PALETTE[ch]
     return img.resize((target_size, target_size), Image.NEAREST)
@@ -2295,7 +2299,7 @@ def render_grid_rgba(
     pixels = img.load()
     for y, row in enumerate(grid):
         if len(row) != w:
-            raise ValueError(f"Row {y} has length {len(row)}, expected {w}")
+            raise ValueError(f"A linha {y} tem {len(row)} pixels. O tamanho esperado é {w}.")
         for x, ch in enumerate(row):
             pixels[x, y] = pal[ch]
     return img.resize((w * scale, h * scale), Image.NEAREST)
@@ -2365,7 +2369,7 @@ def render_header_icon(kind: str, size: int = 96, ink_rgb: Tuple[int, int, int] 
         draw.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], fill=0)
 
     else:
-        raise ValueError(f"Unknown header icon kind: {kind}")
+        raise ValueError(f"Ícone de cabeçalho desconhecido ({kind}).")
 
     rgb = Image.new("RGB", (size, size), (255, 255, 255))
     px_src = img.load()
@@ -2397,31 +2401,36 @@ def build_contact_sheet(images: List[Tuple[str, Image.Image]], cols: int, out_pa
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate KindlePet B/W cute animal pixel-art PNG sprites.")
-    parser.add_argument(
+    parser, options = criar_parser("Gera as imagens PNG do KindlePet em preto e branco e em cores.")
+    options.add_argument(
         "--out-dir",
+        metavar="PASTA",
         default=str(Path(__file__).resolve().parent.parent / "kindlepet.koplugin" / "assets" / "sprites"),
-        help="Destination directory for generated B/W PNG sprites.",
+        help="Pasta de destino das imagens em preto e branco.",
     )
-    parser.add_argument(
+    options.add_argument(
         "--color-out-dir",
+        metavar="PASTA",
         default=str(Path(__file__).resolve().parent.parent / "kindlepet.koplugin" / "assets" / "sprites_color"),
-        help="Destination directory for generated Color PNG sprites.",
+        help="Pasta de destino das imagens coloridas.",
     )
-    parser.add_argument(
+    options.add_argument(
         "--main-preview",
+        metavar="ARQUIVO",
         default="",
-        help="Optional path to save the 7-column animal+animation contact sheet.",
+        help="Salva uma prévia dos animais e das animações em sete colunas.",
     )
-    parser.add_argument(
+    options.add_argument(
         "--extras-preview",
+        metavar="ARQUIVO",
         default="",
-        help="Optional path to save the universal + icon sprites contact sheet.",
+        help="Salva uma prévia dos elementos comuns e dos ícones.",
     )
-    parser.add_argument(
+    options.add_argument(
         "--subset-preview",
+        metavar="ARQUIVO",
         default="",
-        help="Optional path to save zoomed preview of cat and axolotl sprites.",
+        help="Salva uma prévia ampliada do gato e do axolote.",
     )
     args = parser.parse_args()
 
@@ -2565,7 +2574,7 @@ def main() -> None:
     if args.subset_preview:
         build_contact_sheet(subset_rendered, 7, Path(args.subset_preview))
 
-    print(f"Generated {bw_count} B/W sprites in {out_dir} and {color_count} Color sprites in {color_dir}")
+    print(f"Geração concluída. Foram salvas {bw_count} imagens em preto e branco em {out_dir} e {color_count} imagens coloridas em {color_dir}.")
 
 
 if __name__ == "__main__":

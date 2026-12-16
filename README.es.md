@@ -4,7 +4,7 @@
 
 **Tu mascota virtual estilo Tamagotchi para KOReader (Blanco y Negro + Color automático), conectada con tu lectura diaria.**
 
-**Español** • [English](README.md) • [Français](README.fr.md) • [Italiano](README.it.md) • [Português (Portugal)](README.pt.md) • [Português (Brasil)](README.pt-BR.md)
+**Español** • [English](README.en.md) • [Français](README.fr.md) • [Italiano](README.it.md) • [Português (Portugal)](README.pt.md) • [Português (Brasil)](README.md)
 
 <img src="docs/screenshots/pet_screen.png" alt="Pantalla principal de KindlePet" width="320" />
 
@@ -56,20 +56,8 @@
 
 ## Instalación
 
-### Opción 1: Desde KOReader App Store (Recomendado)
-
-Si tienes instalado [`appstore.koplugin`](https://github.com/omer-faruq/appstore.koplugin) en tu dispositivo:
-
-1. Abre **Herramientas → App Store → Plugins** en KOReader.
-2. Busca **KindlePet** *(si todavía no sale, pulsa **⚙️ → Force full refresh**)*.
-3. Pulsa **Instalar** y reinicia KOReader.
-
-Las futuras actualizaciones aparecerán directamente en **App Store → Actualizaciones** conservando tu mascota intacta.
-
-### Opción 2: Instalación manual por USB
-
-1. Descarga el último `kindlepet.koplugin.zip` desde [Releases](https://github.com/Leonin04/KindlePet/releases).
-2. Descomprímelo para obtener la carpeta `kindlepet.koplugin`.
+1. [Descarga el ZIP de esta versión](https://github.com/PredoCampos/KindlePet/archive/refs/heads/main.zip).
+2. Descomprime el archivo y abre `KindlePet-main`. Solo necesitas la carpeta `kindlepet.koplugin`.
 3. Copia la carpeta completa `kindlepet.koplugin` dentro de `plugins/` en tu dispositivo:
    - **Kindle:** `/mnt/us/koreader/plugins/kindlepet.koplugin`
    - **Kobo:** `.adds/koreader/plugins/kindlepet.koplugin`
@@ -77,6 +65,8 @@ Las futuras actualizaciones aparecerán directamente en **App Store → Actualiz
    - **PocketBook:** `applications/koreader/plugins/kindlepet.koplugin`
    - **Escritorio Linux / macOS:** `~/.config/koreader/plugins/kindlepet.koplugin`
 4. Reinicia KOReader.
+
+Las actualizaciones de la tienda o del proyecto original pueden sustituir esta versión. Antes de actualizar, guarda una copia de `settings/kindlepet.lua`.
 
 ---
 
@@ -123,7 +113,7 @@ Si usas **SimpleUI**, KindlePet incluye una **tarjeta compacta de 1/3 de ancho**
 
 ## Contribuir
 
-¿Quieres añadir animales, idiomas, comidas o módulos? Consulta [CONTRIBUTING.md](CONTRIBUTING.md) para ver la arquitectura y cómo probar todo en local.
+¿Quieres añadir animales, idiomas, comidas o módulos? Consulta [CONTRIBUTING.en.md](CONTRIBUTING.en.md) para ver la arquitectura y cómo probar todo en local.
 
 ## Pruebas locales y desarrollo
 
@@ -136,7 +126,7 @@ Si usas **SimpleUI**, KindlePet incluye una **tarjeta compacta de 1/3 de ancho**
   ```
 - **Simulador rápido en Python/Tkinter:**
   ```bash
-  python3 tools/simulator.py
+  python3 tools/simulator.py --language es
   ```
 - **Regenerar sprites o empaquetar release:**
   ```bash

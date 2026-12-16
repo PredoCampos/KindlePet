@@ -4,7 +4,7 @@
 
 **Votre compagnon virtuel façon Tamagotchi pour KOReader (Noir et Blanc + Couleur automatique), lié à votre lecture quotidienne.**
 
-[Español](README.es.md) • [English](README.md) • **Français** • [Italiano](README.it.md) • [Português (Portugal)](README.pt.md) • [Português (Brasil)](README.pt-BR.md)
+[Español](README.es.md) • [English](README.en.md) • **Français** • [Italiano](README.it.md) • [Português (Portugal)](README.pt.md) • [Português (Brasil)](README.md)
 
 <img src="docs/screenshots/pet_screen.png" alt="Écran principal de KindlePet" width="320" />
 
@@ -56,20 +56,8 @@
 
 ## Installation
 
-### Option 1 : KOReader App Store (Recommandé)
-
-Si vous utilisez [`appstore.koplugin`](https://github.com/omer-faruq/appstore.koplugin) sur votre appareil :
-
-1. Ouvrez **Outils → App Store → Plugins** dans KOReader.
-2. Recherchez **KindlePet** *(s'il n'apparaît pas encore, appuyez sur **⚙️ → Force full refresh**)*.
-3. Touchez **Installer** et redémarrez KOReader.
-
-Les mises à jour futures apparaîtront directement dans **App Store → Mises à jour** sans perdre votre compagnon.
-
-### Option 2 : Installation manuelle (USB)
-
-1. Téléchargez le dernier `kindlepet.koplugin.zip` depuis [Releases](https://github.com/Leonin04/KindlePet/releases).
-2. Décompressez l'archive pour obtenir le dossier `kindlepet.koplugin`.
+1. [Téléchargez le ZIP de cette version](https://github.com/PredoCampos/KindlePet/archive/refs/heads/main.zip).
+2. Décompressez le fichier et ouvrez `KindlePet-main`. Seul le dossier `kindlepet.koplugin` est nécessaire.
 3. Copiez tout le dossier `kindlepet.koplugin` dans le répertoire `plugins/` de KOReader :
    - **Kindle :** `/mnt/us/koreader/plugins/kindlepet.koplugin`
    - **Kobo :** `.adds/koreader/plugins/kindlepet.koplugin`
@@ -77,6 +65,8 @@ Les mises à jour futures apparaîtront directement dans **App Store → Mises �
    - **PocketBook :** `applications/koreader/plugins/kindlepet.koplugin`
    - **Linux / macOS Desktop :** `~/.config/koreader/plugins/kindlepet.koplugin`
 4. Redémarrez KOReader.
+
+Les mises à jour de la boutique ou du projet d’origine peuvent remplacer cette version. Avant toute mise à jour, sauvegardez `settings/kindlepet.lua`.
 
 ---
 
@@ -123,7 +113,7 @@ Si vous utilisez **SimpleUI**, KindlePet ajoute une **tuile compacte d'1/3 de la
 
 ## Contribuer
 
-Envie d'ajouter des animaux, langues ou modules ? Consultez [CONTRIBUTING.md](CONTRIBUTING.md).
+Envie d'ajouter des animaux, langues ou modules ? Consultez [CONTRIBUTING.en.md](CONTRIBUTING.en.md).
 
 ## Tests locaux et développement
 

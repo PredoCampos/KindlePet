@@ -1,4 +1,4 @@
--- Run from the repository root with luajit tools/test_i18n.lua.
+-- Execute luajit tools/test_i18n.lua na pasta principal do projeto.
 package.path = "kindlepet.koplugin/?.lua;" .. package.path
 
 local Engine = require("kindlepet/engine")
@@ -22,14 +22,14 @@ for _, code in ipairs(I18n.SUPPORTED_LOCALES) do
     local strings = require("kindlepet/locales/" .. code)
     for key, template in pairs(en) do
         local text = strings[key]
-        assert(type(text) == "string" and text:find("%S"), code .. ": missing " .. key)
-        assert(placeholders(text) == placeholders(template), code .. ": format mismatch in " .. key)
+        assert(type(text) == "string" and text:find("%S"), code .. ": falta a tradução de " .. key)
+        assert(placeholders(text) == placeholders(template), code .. ": os campos de formatação não conferem em " .. key)
     end
     for key in pairs(strings) do
-        assert(en[key], code .. ": unknown key " .. key)
+        assert(en[key], code .. ": chave desconhecida " .. key)
     end
     for _, other in ipairs(I18n.SUPPORTED_LOCALES) do
-        assert(strings[I18n.LOCALE_NAMES[other]], code .. ": missing language name " .. other)
+        assert(strings[I18n.LOCALE_NAMES[other]], code .. ": falta o nome do idioma " .. other)
     end
     local state = Engine.normalizeState({ settings = { language = code } })
     assert(state.settings.language == code and I18n.resolveLanguage(code) == code)
@@ -67,4 +67,4 @@ assert(I18n.t("pt_br", "food_icecream") == "Sorvete")
 assert(I18n.t("pt", "food_icecream") == "Gelado")
 assert(I18n.t("pt_br", "stat_percent", 42) == "42%")
 assert(I18n.t("pt_br", "msg_petted", "Jujuba", 12):find("Jujuba adorou o carinho! +12", 1, true))
-print(string.format("OK: %d locales, %d keys, formats, detection and saved language.", #I18n.SUPPORTED_LOCALES, count))
+print(string.format("Testes concluídos. Verificamos %d opções de idioma, %d chaves, a formatação, a detecção e o idioma salvo.", #I18n.SUPPORTED_LOCALES, count))

@@ -1,101 +1,100 @@
-# Contributing to KindlePet
+# Como contribuir com o KindlePet
 
-Thank you for wanting to help improve **KindlePet**! This guide documents the plugin architecture, how to extend pets/foods/languages, and how to test changes locally before packaging a release.
+**Português (Brasil)** · [English](CONTRIBUTING.en.md) · [Instalação e primeiros passos](README.md)
 
----
+Para mudar uma frase, comece pelo [arquivo de português brasileiro](kindlepet.koplugin/kindlepet/locales/pt_br.lua). Para testar o resultado no computador, veja [como abrir o simulador](README.md#como-experimentar-no-computador). As instruções abaixo usam a pasta principal do repositório como ponto de partida.
 
-## Project Architecture
+## Como o plugin funciona
 
-```text
-kindlepet.koplugin/
-├── _meta.lua                        # Plugin metadata (id, fullname, version)
-├── main.lua                         # KOReader plugin entry point, Dispatcher, reading poll, SimpleUI hook
-├── bookshelf_modules/
-│   └── kindlepet.lua                # Bookshelf card integration
-├── assets/
-│   ├── sprites/                     # Monochrome B/W PNG assets (generated)
-│   └── sprites_color/               # Color PNG assets (generated)
-└── kindlepet/
-    ├── catalog.lua                  # Constants, species list, foods table, cooldowns, evolution rules
-    ├── engine.lua                   # Pure game state logic (decay, rewards, evolution, reset cooldown)
-    ├── storage.lua                  # Persistent save in KOReader settings/kindlepet.lua
-    ├── reading_tracker.lua          # KOReader statistics.sqlite3 + session fallback timer
-    ├── i18n.lua                     # Locale loader & resolution (auto + explicit locale cycling)
-    ├── locales/
-    │   ├── es.lua                   # Spanish
-    │   ├── en.lua                   # English
-    │   ├── fr.lua                   # French
-    │   ├── it.lua                   # Italian
-    │   ├── pt.lua                   # Portuguese (Portugal)
-    │   └── pt_br.lua                # Portuguese (Brazil)
-    ├── ui_helpers.lua               # Shared UI geometry, sprite/text helpers, tap bounds check
-    ├── pet_screen.lua               # Main fullscreen UI & e-ink animation loop
-    ├── settings_dialogs.lua         # Settings submenus, rename/hatch input, instructions, memorial
-    ├── feed_dialog.lua              # Visual 2-column food pantry dialog
-    ├── mood_menu_dialog.lua         # Play & affection visual menu with cooldown display
-    ├── minigame_dialog.lua          # 3-cup shell minigame
-    ├── rps_dialog.lua               # Rock-Paper-Scissors minigame
-    ├── goal_popup.lua               # Non-intrusive bottom-left reading goal achievement popup
-    └── simpleui_module.lua          # Desktop module adapter for simpleui.koplugin
+O KOReader carrega [`main.lua`](kindlepet.koplugin/main.lua), que registra o KindlePet no menu de ferramentas, acompanha a leitura e abre a tela do bichinho. Quando você atinge uma meta, o jogo calcula as recompensas, salva o progresso e mostra um aviso.
 
-tools/
-├── generate_sprites.py              # Deterministic B/W + Color PNG generator (PIL/Pillow)
-├── simulator.py                     # Desktop Python/Tkinter simulator & self-test
-├── test_i18n.lua                    # Locale coverage, placeholders and language settings
-├── install_koreader_linux.sh        # Launches local KOReader AppImage linked to repo plugin
-└── package_release.sh               # Builds & verifies dist/kindlepet.koplugin.zip
+| Arquivo ou pasta | O que você encontra |
+| --- | --- |
+| [`_meta.lua`](kindlepet.koplugin/_meta.lua) | Nome, descrição e versão exibidos pelo KOReader. |
+| [`catalog.lua`](kindlepet.koplugin/kindlepet/catalog.lua) | Espécies, alimentos, intervalos entre ações e requisitos para crescer. |
+| [`engine.lua`](kindlepet.koplugin/kindlepet/engine.lua) | Cálculos de saciedade, higiene, humor, saúde, crescimento e recompensas. |
+| [`reading_tracker.lua`](kindlepet.koplugin/kindlepet/reading_tracker.lua) | Tempo de leitura obtido do banco `statistics.sqlite3` do KOReader ou do cronômetro da sessão. |
+| [`storage.lua`](kindlepet.koplugin/kindlepet/storage.lua) | Leitura e gravação do progresso em `settings/kindlepet.lua`, fora da pasta do plugin. |
+| [`i18n.lua`](kindlepet.koplugin/kindlepet/i18n.lua) e [`locales/`](kindlepet.koplugin/kindlepet/locales/) | Detecção do idioma, seleção manual e textos do jogo. |
+| [`pet_screen.lua`](kindlepet.koplugin/kindlepet/pet_screen.lua) e [`ui_helpers.lua`](kindlepet.koplugin/kindlepet/ui_helpers.lua) | Tela principal, animações, posição dos elementos e áreas de toque. |
+| [`settings_dialogs.lua`](kindlepet.koplugin/kindlepet/settings_dialogs.lua) | Configurações, nome do bichinho, instruções e histórico. |
+| [`feed_dialog.lua`](kindlepet.koplugin/kindlepet/feed_dialog.lua) e [`mood_menu_dialog.lua`](kindlepet.koplugin/kindlepet/mood_menu_dialog.lua) | Despensa, carinho e menu de brincadeiras. |
+| [`minigame_dialog.lua`](kindlepet.koplugin/kindlepet/minigame_dialog.lua) e [`rps_dialog.lua`](kindlepet.koplugin/kindlepet/rps_dialog.lua) | Jogo dos copos e pedra, papel e tesoura. |
+| [`goal_popup.lua`](kindlepet.koplugin/kindlepet/goal_popup.lua) | Aviso da meta de leitura no canto inferior esquerdo. |
+| [`bookshelf_modules/kindlepet.lua`](kindlepet.koplugin/bookshelf_modules/kindlepet.lua) e [`simpleui_module.lua`](kindlepet.koplugin/kindlepet/simpleui_module.lua) | Cartões do Bookshelf e do SimpleUI. |
+| [`assets/sprites/`](kindlepet.koplugin/assets/sprites/) e [`assets/sprites_color/`](kindlepet.koplugin/assets/sprites_color/) | Imagens em preto e branco e em cores. |
+
+## Como editar uma frase
+
+Cada mensagem tem uma chave, como `msg_petted`. Edite apenas o texto entre aspas e salve o arquivo em UTF-8. Neste exemplo, o jogo substitui `%s` pelo nome do bichinho e `%d` pelos pontos de humor.
+
+```lua
+msg_petted = "%s adorou o carinho! +%d de humor.",
 ```
 
----
+Se o nome for Jujuba e a ação render 12 pontos, a tela exibirá **Jujuba adorou o carinho! +12 de humor.** Preserve a ordem dos campos e use `%%` para exibir o sinal de porcentagem em uma mensagem formatada. Prefira frases curtas nos botões e nos cartões da despensa.
 
-## How to Extend KindlePet
+## Como adicionar um idioma
 
-### 1. Adding a Language
-1. Copy `kindlepet.koplugin/kindlepet/locales/en.lua` to `<code>.lua` in the same directory. Translate the values, keeping the keys and format specifiers in order. Use lowercase codes with underscores, e.g. `pt_br` for KOReader's `pt_BR`.
-2. Add `lang_name_<code>` to **all** locale files so users can identify the language name in any UI language.
-3. Add `"<code>"` to `I18n.SUPPORTED_LOCALES` and `<code> = "lang_name_<code>"` to `I18n.LOCALE_NAMES` in `kindlepet/i18n.lua`.
-4. Run `luajit tools/test_i18n.lua` from the repository root. Saved settings use the same locale registry as the menu. Auto mode checks the regional code first, then the base language.
-5. Optionally add `README.<code>.md` and link it from all existing README headers.
+1. Na [pasta de traduções](kindlepet.koplugin/kindlepet/locales/), copie `en.lua` para um arquivo com o código do idioma. Use letras minúsculas e separe a região com um sublinhado, como em `pt_br.lua`.
+2. Traduza os valores e mantenha as chaves. O texto de `instructions_body` ocupa várias linhas entre `[[` e `]]`.
+3. Acrescente `lang_name_<código>` em todos os arquivos da pasta. Use o nome que a pessoa reconhece no próprio idioma.
+4. Em [`i18n.lua`](kindlepet.koplugin/kindlepet/i18n.lua), inclua o código em `I18n.SUPPORTED_LOCALES` e a chave correspondente em `I18n.LOCALE_NAMES`. O jogo usa essa lista para montar o menu e validar a escolha salva.
+5. Execute `luajit tools/test_i18n.lua`. Confira a detecção automática e a seleção manual no KOReader. A detecção procura primeiro a variante regional e depois o idioma base.
+6. Se criar um guia no novo idioma, inclua links para ele nos outros guias. O arquivo `README.md` é a versão em português do Brasil.
 
-### 2. Adding an Animal Species
-1. Design `baby`, `young`, and `adult` 24×24 pixel-art base grids (`.`, `#`, `g`) + 7 animation patches (`happy`, `happy_blink`, `happy_talk`, `eat`, `eat2`, `sad`, `sad_blink`) inside `ANIMAL_SPECS` in `tools/generate_sprites.py`.
-   - Keep outer `#` contours 4-connected and closed so Color Mode flood-fill (`_exterior_dot_mask`) fills the pet body cleanly without leaking to the white background.
-2. Add a `(body_rgb, accent_rgb)` tuple to `SPECIES_COLOR_PALETTES` in `tools/generate_sprites.py`.
-3. Run `python3 tools/generate_sprites.py` to regenerate both `assets/sprites/` and `assets/sprites_color/`.
-4. Register the species key in:
-   - `Catalog.SPECIES_ORDER` and `Catalog.VALID_SPECIES` in `kindlepet/catalog.lua`
-   - `species_<key>` in every file under `kindlepet/locales/`
-   - `SPECIES_ORDER` in `tools/simulator.py`. The simulator reads species names from the plugin's locale files.
+O plugin oferece seis opções de idioma. O simulador oferece português brasileiro, espanhol e inglês. Ele lê as mensagens de uma linha entre aspas duplas dos arquivos Lua. Para acrescentar um idioma ao simulador, atualize `SIM_LANGUAGES` e os textos exclusivos de `SIM_TEXT` em [`tools/simulator.py`](tools/simulator.py), mantendo a mesma ordem.
 
-### 3. Adding a Food Item
-1. Add pixel-art icon rendering in `tools/generate_sprites.py` under `FOOD_IDS` and `render_food_png()` (note: also update `feed_dialog.lua` grid sizing if the food count exceeds 2×4 cards).
-2. Add the food definition to `Catalog.FOOD_ORDER` and `Catalog.FOODS` in `kindlepet/catalog.lua`.
-3. Add `food_<id>` to every locale file in `kindlepet/locales/` and optionally to `tools/simulator.py`.
+## Como adicionar um bichinho
 
----
+1. Em [`tools/generate_sprites.py`](tools/generate_sprites.py), use uma espécie de `ANIMAL_SPECS` como modelo. Crie uma grade de 24 × 24 pixels para cada fase (`baby`, `young` e `adult`). O ponto representa o fundo, `#` marca o contorno e `g` indica a sombra.
+2. Prepare os sete quadros de cada fase (`happy`, `happy_blink`, `happy_talk`, `eat`, `eat2`, `sad` e `sad_blink`). Feche o contorno com pixels vizinhos na horizontal ou na vertical. Se dois trechos só se tocarem na diagonal, a cor pode vazar para o fundo.
+3. Defina as cores do corpo e dos detalhes em `SPECIES_COLOR_PALETTES` com o par `(body_rgb, accent_rgb)`.
+4. Registre o identificador em `Catalog.SPECIES_ORDER` e `Catalog.VALID_SPECIES` no [catálogo](kindlepet.koplugin/kindlepet/catalog.lua). Acrescente `species_<identificador>` a cada tradução e inclua a espécie em `SPECIES_ORDER` no simulador.
+5. Gere as imagens e confira todas as fases em preto e branco e em cores.
 
-## Testing & Packaging Checklist
+## Como adicionar um alimento
 
-Run all checks below before submitting a PR or cutting a release:
+1. Inclua o identificador em `FOOD_IDS` e desenhe o ícone em `render_food_png()` no gerador de imagens.
+2. Cadastre o alimento em `Catalog.FOOD_ORDER` e `Catalog.FOODS`. Defina o peso no sorteio e os efeitos na saciedade, no humor e na higiene.
+3. Adicione `food_<identificador>` a cada tradução. Para testar o alimento no simulador, inclua-o também em `FOOD_ORDER` e `FOODS` no arquivo Python.
+4. A despensa atual tem duas colunas e quatro linhas. Se passar de oito itens, ajuste a grade em `feed_dialog.lua` e confira se todos os alimentos aparecem na tela.
 
-```bash
-# 1. Regenerate PNG assets (only needed when modifying sprites)
-python3 tools/generate_sprites.py
+## Como testar e gerar o pacote
 
-# 2. Syntax-check every Lua file with LuaJIT
-for f in $(find kindlepet.koplugin -name '*.lua'); do
-    luajit -e "assert(loadfile('$f'))" || exit 1
-done
+Use o Python 3 com Pillow para as imagens e o simulador. A janela do simulador também precisa do Tkinter. Os testes do plugin usam LuaJIT. Para executar os scripts `.sh`, use Bash. Os comandos abaixo usam `python3`. No Windows, o executável pode se chamar `python`.
 
-# 3. Check translations and run the Python simulator self-test
+### Verificar a tradução e o jogo
+
+```sh
 luajit tools/test_i18n.lua
 python3 tools/simulator.py --self-test
+python3 tools/simulator.py --language pt_br
+```
 
-# 4. Run real KOReader locally on Linux (optional desktop visual QA)
-bash tools/install_koreader_linux.sh
+O primeiro teste verifica as chaves, os campos variáveis, a detecção do idioma e a escolha salva. O segundo abre os arquivos de imagem e testa o ciclo de vida do bichinho. O terceiro abre o simulador com controles para avançar o tempo e simular a leitura.
 
-# 5. Build and verify the release archive
+Para conferir a sintaxe de todos os arquivos Lua, execute em Bash.
+
+```bash
+find kindlepet.koplugin -name '*.lua' -print0 | while IFS= read -r -d '' arquivo
+do
+    luajit -e "assert(loadfile('$arquivo'))" || exit 1
+done
+```
+
+### Gerar as imagens
+
+Execute `python3 tools/generate_sprites.py` apenas se tiver alterado os desenhos. O gerador apaga e recria os arquivos PNG das duas pastas de saída. Guarde eventuais edições manuais antes de executar o comando.
+
+### Conferir a tela no Linux
+
+Em um computador Linux x86_64, o comando `bash tools/install_koreader_linux.sh` baixa o KOReader em `.local-koreader/` e abre uma janela com as proporções da tela do Kindle de 6 polegadas. O script cria um link simbólico na pasta de plugins do KOReader. Se já houver uma pasta real do KindlePet nesse destino, ele interrompe a instalação para preservar a cópia existente.
+
+### Montar o ZIP para instalar
+
+```sh
 bash tools/package_release.sh
 ```
 
-To preview Brazilian Portuguese on a desktop with Python, Tkinter and Pillow, run `python3 tools/simulator.py --language pt_br`. The simulator shares the plugin's single-line, double-quoted strings. Its separate test controls and direction game use `SIM_TEXT` in `tools/simulator.py`.
+O script gera e verifica `dist/kindlepet.koplugin.zip`. Ao descompactar, você deve encontrar **`kindlepet.koplugin/main.lua`**. Siga o [passo a passo de instalação](README.md#instalação-no-kindle) para copiar o plugin para o aparelho.

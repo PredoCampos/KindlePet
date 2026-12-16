@@ -4,7 +4,7 @@
 
 **Um mascote virtual estilo Tamagotchi e-ink para KOReader (Preto e Branco + Cores automáticas) — movido pela sua leitura diária.**
 
-[Español](README.es.md) • [English](README.md) • [Français](README.fr.md) • [Italiano](README.it.md) • **Português (Portugal)** • [Português (Brasil)](README.pt-BR.md)
+[Español](README.es.md) • [English](README.en.md) • [Français](README.fr.md) • [Italiano](README.it.md) • **Português (Portugal)** • [Português (Brasil)](README.md)
 
 <img src="docs/screenshots/pet_screen.png" alt="Ecrã principal do KindlePet" width="320" />
 
@@ -56,16 +56,8 @@ O **KindlePet** transforma o seu Kindle, Kobo ou qualquer leitor com KOReader nu
 
 ## Instalação
 
-### Opção 1: KOReader App Store (Recomendado)
-
-1. Abra **Ferramentas → App Store → Plugins** no KOReader.
-2. Procure **KindlePet** *(se ainda não aparecer, toque em **⚙️ → Force full refresh**)*.
-3. Toque em **Instalar** e reinicie o KOReader.
-
-### Opção 2: Instalação manual por USB
-
-1. Transfira o último `kindlepet.koplugin.zip` em [Releases](https://github.com/Leonin04/KindlePet/releases).
-2. Extraia a pasta `kindlepet.koplugin`.
+1. [Transfira o ZIP desta versão](https://github.com/PredoCampos/KindlePet/archive/refs/heads/main.zip).
+2. Extraia o ficheiro e abra `KindlePet-main`. Só precisa da pasta `kindlepet.koplugin`.
 3. Copie-a para a pasta `plugins/` do KOReader:
    - **Kindle:** `/mnt/us/koreader/plugins/kindlepet.koplugin`
    - **Kobo:** `.adds/koreader/plugins/kindlepet.koplugin`
@@ -73,6 +65,8 @@ O **KindlePet** transforma o seu Kindle, Kobo ou qualquer leitor com KOReader nu
    - **PocketBook:** `applications/koreader/plugins/kindlepet.koplugin`
    - **Linux / macOS:** `~/.config/koreader/plugins/kindlepet.koplugin`
 4. Reinicie o KOReader.
+
+As atualizações da loja ou do projeto original podem substituir esta versão. Antes de atualizar, guarde uma cópia de `settings/kindlepet.lua`.
 
 ---
 

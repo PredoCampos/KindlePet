@@ -9,7 +9,7 @@ PLUGINS_DIR="${HOME}/.config/koreader/plugins"
 PLUGIN_DEST="$PLUGINS_DIR/kindlepet.koplugin"
 
 if [ ! -d "$PLUGIN_SRC" ]; then
-    echo "Error: No se encuentra $PLUGIN_SRC" >&2
+    echo "A pasta do plugin não foi encontrada em $PLUGIN_SRC." >&2
     exit 1
 fi
 
@@ -17,15 +17,15 @@ mkdir -p "$PLUGINS_DIR"
 if [ -L "$PLUGIN_DEST" ]; then
     rm -f "$PLUGIN_DEST"
 elif [ -e "$PLUGIN_DEST" ]; then
-    echo "Ya existe una copia real en $PLUGIN_DEST (no es symlink). Muévela o bórrala antes de enlazar." >&2
+    echo "Já existe uma cópia do plugin em $PLUGIN_DEST. Mova essa pasta para outro local antes de criar o link simbólico." >&2
     exit 1
 fi
 ln -s "$PLUGIN_SRC" "$PLUGIN_DEST"
-echo "Plugin enlazado: $PLUGIN_DEST -> $PLUGIN_SRC"
+echo "Link simbólico do plugin criado em $PLUGIN_DEST -> $PLUGIN_SRC"
 
 if [ ! -x "$APPRUN" ]; then
     mkdir -p "$INSTALL_DIR"
-    echo "Consultando la última versión oficial de KOReader para Linux x86_64..."
+    echo "Buscando a versão oficial mais recente do KOReader para Linux x86_64..."
     RELEASE_JSON="$(curl -fsSL https://api.github.com/repos/koreader/koreader/releases/latest)"
     APPIMAGE_URL="$(printf '%s' "$RELEASE_JSON" | python3 -c '
 import json, sys
@@ -37,21 +37,21 @@ for a in data.get("assets", []):
         break
 ')"
     if [ -z "$APPIMAGE_URL" ]; then
-        echo "No se encontró el AppImage x86_64 en la última release de KOReader." >&2
+        echo "O pacote AppImage para x86_64 não foi encontrado na versão mais recente do KOReader." >&2
         exit 1
     fi
 
     APPIMAGE_PATH="$INSTALL_DIR/koreader.AppImage"
-    echo "Descargando: $APPIMAGE_URL"
+    echo "Baixando $APPIMAGE_URL"
     curl -fL "$APPIMAGE_URL" -o "$APPIMAGE_PATH"
     chmod +x "$APPIMAGE_PATH"
 
-    echo "Extrayendo AppImage (sin requerir libfuse2)..."
+    echo "Extraindo o AppImage sem precisar da libfuse2..."
     (cd "$INSTALL_DIR" && rm -rf squashfs-root && ./koreader.AppImage --appimage-extract >/dev/null)
     rm -f "$APPIMAGE_PATH"
 fi
 
-# Compute scaled Kindle 11 (1072x1448 @ 300 DPI) window dimensions that fit on the current desktop monitor
+# Ajusta a janela do Kindle de 11ª geração (1072 × 1448, 300 dpi) ao monitor atual.
 read -r AUTO_W AUTO_H AUTO_DPI AUTO_X AUTO_Y < <(python3 -c '
 sw, sh = 1440, 960
 try:
@@ -75,5 +75,5 @@ export EMULATE_READER_DPI="${EMULATE_READER_DPI:-$AUTO_DPI}"
 export KOREADER_WINDOW_POS_X="${KOREADER_WINDOW_POS_X:-$AUTO_X}"
 export KOREADER_WINDOW_POS_Y="${KOREADER_WINDOW_POS_Y:-$AUTO_Y}"
 
-echo "Iniciando KOReader con KindlePet (proporción Kindle 11 6\": ${EMULATE_READER_W}x${EMULATE_READER_H} @ ${EMULATE_READER_DPI} DPI)..."
+echo "Abrindo o KOReader com o KindlePet nas proporções do Kindle de 6 polegadas (${EMULATE_READER_W} × ${EMULATE_READER_H} a ${EMULATE_READER_DPI} dpi)..."
 exec "$APPRUN" "$@"

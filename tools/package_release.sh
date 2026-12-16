@@ -7,7 +7,7 @@ DIST_DIR="$ROOT_DIR/dist"
 ARCHIVE_PATH="$DIST_DIR/kindlepet.koplugin.zip"
 
 if [ ! -f "$PLUGIN_DIR/_meta.lua" ]; then
-    echo "Error: missing $PLUGIN_DIR/_meta.lua" >&2
+    echo "O arquivo $PLUGIN_DIR/_meta.lua não foi encontrado." >&2
     exit 1
 fi
 
@@ -55,9 +55,9 @@ with zipfile.ZipFile(archive, "r") as zf:
     names = set(zf.namelist())
 missing = sorted(required - names)
 if missing:
-    print("Missing required archive entries:", missing, file=sys.stderr)
+    print("O pacote está incompleto. Faltam os seguintes arquivos:", missing, file=sys.stderr)
     sys.exit(1)
-print(f"Verified {archive} ({len(names)} entries)")
+print(f"Pacote verificado em {archive} ({len(names)} itens).")
 PY
 
-echo "Packaged KindlePet v$VERSION -> $ARCHIVE_PATH"
+echo "Pacote do KindlePet v$VERSION criado em $ARCHIVE_PATH"

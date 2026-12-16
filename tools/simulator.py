@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""Local interactive desktop simulator for KindlePet (runs without a Kindle)."""
+"""Simulador interativo do KindlePet para uso no computador."""
 
-import argparse
 import datetime as dt
 import json
 import math
@@ -13,6 +12,11 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from PIL import Image
+
+if __package__:
+    from .cli_pt_br import criar_parser
+else:
+    from cli_pt_br import criar_parser
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SPRITES_DIR = REPO_ROOT / "kindlepet.koplugin" / "assets" / "sprites"
@@ -93,7 +97,7 @@ def new_default_state(now: Optional[float] = None) -> Dict[str, Any]:
     return {
         "settings": {
             "daily_goal_minutes": 30,
-            "language": "es",
+            "language": "pt_br",
             "animations_enabled": True,
         },
         "pet": {
@@ -352,7 +356,7 @@ def run_self_test() -> None:
             expected.add(f"stat_{kind}_{level}.png")
     for fname in sorted(expected):
         p = SPRITES_DIR / fname
-        assert p.exists(), f"Missing sprite {p}"
+        assert p.exists(), f"Imagem não encontrada em {p}"
         with Image.open(p) as im:
             assert im.size[0] in (64, 128, 192, 240)
 
@@ -373,7 +377,7 @@ def run_self_test() -> None:
     assert st_obj["pet"]["is_sick"] is True and st_obj["pet"]["alive"] is True
     tick_state(st_obj, now + 130 * 3600)
     assert st_obj["pet"]["alive"] is False and len(st_obj["memorial"]) == 1
-    print(f"SIMULATOR SELF-TEST PASSED: {len(expected)} sprites loaded, lifecycle verified.")
+    print(f"Teste do simulador concluído. O simulador carregou {len(expected)} imagens e verificou o ciclo de vida do bichinho.")
 
 
 def launch_gui(language: Optional[str] = None) -> None:
@@ -427,7 +431,7 @@ def launch_gui(language: Optional[str] = None) -> None:
 
         def lang(self) -> str:
             lang = self.state["settings"].get("language")
-            return lang if lang in SIM_LANGUAGES else "es"
+            return lang if lang in SIM_LANGUAGES else "pt_br"
 
         def t(self, key: str, *args: Any) -> str:
             text = self.strings[key]
@@ -988,9 +992,9 @@ def launch_gui(language: Optional[str] = None) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="KindlePet local desktop simulator.")
-    parser.add_argument("--self-test", action="store_true", help="Run headless verification checks and exit.")
-    parser.add_argument("--language", choices=SIM_LANGUAGES, help="Initial simulator language.")
+    parser, options = criar_parser("Simula o KindlePet no computador.")
+    options.add_argument("--self-test", action="store_true", help="Executa os testes sem abrir a janela e encerra o programa.")
+    options.add_argument("--language", choices=SIM_LANGUAGES, help="Escolhe o idioma inicial do simulador. Use pt_br para português do Brasil.")
     args = parser.parse_args()
     if args.self_test:
         run_self_test()

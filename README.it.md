@@ -4,7 +4,7 @@
 
 **Un animale virtuale Tamagotchi e-ink per KOReader (Bianco e Nero + Colori automatici) — alimentato dalla tua lettura quotidiana.**
 
-[Español](README.es.md) • [English](README.md) • [Français](README.fr.md) • **Italiano** • [Português (Portugal)](README.pt.md) • [Português (Brasil)](README.pt-BR.md)
+[Español](README.es.md) • [English](README.en.md) • [Français](README.fr.md) • **Italiano** • [Português (Portugal)](README.pt.md) • [Português (Brasil)](README.md)
 
 <img src="docs/screenshots/pet_screen.png" alt="Schermata principale KindlePet" width="320" />
 
@@ -56,16 +56,8 @@
 
 ## Installazione
 
-### Opzione 1: KOReader App Store (Consigliata)
-
-1. Apri **Strumenti → App Store → Plugin** in KOReader.
-2. Cerca **KindlePet** *(se non compare ancora, tocca **⚙️ → Force full refresh**)*.
-3. Tocca **Installa** e riavvia KOReader.
-
-### Opzione 2: Installazione manuale via USB
-
-1. Scarica l'ultimo `kindlepet.koplugin.zip` dalle [Releases](https://github.com/Leonin04/KindlePet/releases).
-2. Estrai la cartella `kindlepet.koplugin`.
+1. [Scarica il file ZIP di questa versione](https://github.com/PredoCampos/KindlePet/archive/refs/heads/main.zip).
+2. Estrai il file e apri `KindlePet-main`. Ti serve solo la cartella `kindlepet.koplugin`.
 3. Copiala nella cartella `plugins/` di KOReader:
    - **Kindle:** `/mnt/us/koreader/plugins/kindlepet.koplugin`
    - **Kobo:** `.adds/koreader/plugins/kindlepet.koplugin`
@@ -73,6 +65,8 @@
    - **PocketBook:** `applications/koreader/plugins/kindlepet.koplugin`
    - **Linux / macOS:** `~/.config/koreader/plugins/kindlepet.koplugin`
 4. Riavvia KOReader.
+
+Gli aggiornamenti dello store o del progetto originale possono sostituire questa versione. Prima di aggiornare, salva una copia di `settings/kindlepet.lua`.
 
 ---
 
@@ -106,4 +100,4 @@
 
 ## Contribuire e sviluppo locale
 
-Consulta [CONTRIBUTING.md](CONTRIBUTING.md) per l'architettura, la creazione di sprite, i test locali e la preparazione delle release.
+Consulta [CONTRIBUTING.en.md](CONTRIBUTING.en.md) per l'architettura, la creazione di sprite, i test locali e la preparazione delle release.
